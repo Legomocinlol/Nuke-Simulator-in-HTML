@@ -4137,10 +4137,10 @@ function aimInput(bp,by,rdt){
 /* --- редактор гриба --- */
 const ED_BASE={pow:1,hkm:12,cap:1,stem:1,pal:0,fog:0,shk:1,hurt:1,flash:1,quake:1,cool:1};
 const ED_DEF=[
-['pow','Мощность',0.2,3,0.05,v=>'×'+v.toFixed(2)],
-['hkm','Высота подъёма гриба',1,160,1,v=>v+' км'+(v>=100?' · КОСМОС':'')],
-['cap','Ширина шляпки',0.3,2.5,0.05,v=>'×'+v.toFixed(2)],
-['stem','Толщина ножки',0,1.6,0.05,v=>v<0.05?'нет':'×'+v.toFixed(2)],
+['pow','Мощность',0.2,5,0.05,v=>'×'+v.toFixed(2)],
+['hkm','Высота подъёма гриба',1,200,1,v=>v+' км'+(v>=100?' · КОСМОС':'')],
+['cap','Ширина шляпки',0.3,4,0.05,v=>'×'+v.toFixed(2)],
+['stem','Толщина ножки',0,2.5,0.05,v=>v<0.05?'нет':'×'+v.toFixed(2)],
 ['fog','Туман над городом',0,1,0.05,v=>Math.round(v*100)+'%'],
 ['shk','Ударная волна',0,2,0.05,v=>'×'+v.toFixed(2)],
 ['hurt','Разрушительность (0 — безобидная)',0,2,0.05,v=>v<0.03?'безобидная':'×'+v.toFixed(2)],
@@ -4150,6 +4150,8 @@ const ED_DEF=[
 ];
 const ED_PAL=['Огонь','Плазма (синяя)','Дым и пыль','Радуга','Токсин (зелёный)'];
 const ED_PRE=[
+['🔥 ОГРОМНЫЙ ГРИБ «ТЕРАТОР» ×4',{pow:4,hkm:150,cap:3.0,stem:1.8,pal:0,fog:0,shk:1.8,hurt:1.5,flash:1.4,quake:2.4,cool:0.5}],
+['🌑 Огромнейший ×5 «ТЕРМИНАТОР»',{pow:5,hkm:200,cap:3.6,stem:2.2,pal:0,fog:0,shk:2,hurt:2,flash:1.5,quake:3,cool:0.35}],
 ['🌫 Туманная',{pow:1,hkm:2,cap:1.2,stem:0.15,pal:2,fog:1,shk:0.2,hurt:0,flash:0.25,quake:0.15,cool:0.8}],
 ['🚀 Гриб до космоса',{pow:1.3,hkm:130,cap:1.6,stem:1.2,pal:0,fog:0,shk:1,hurt:1,flash:1.2,quake:1.4,cool:0.5}],
 ['🍄 Классика',{}],
@@ -4227,7 +4229,8 @@ function edRGB(p,tp){
 function edDraw(c,t){
   const cvE=$('edCv');if(!cvE)return;
   const x=cvE.getContext('2d'),w=cvE.width,h=cvE.height,gy=h-62;
-  const o=cfgToWT(c,c.pow),hk=c.hkm,hmax=max(14,hk*1.18),ky=(gy-28)/hmax,kx=40,cx0=w*0.5;
+  const o=cfgToWT(c,c.pow),hk=c.hkm,hmax=max(14,hk*1.18),ky=(gy-28)/hmax,cx0=w*0.5;
+  const kx=min(40,(w*0.44)/max(1,0.95*c.pow*(0.55+0.45*o.rf)+0.4*c.pow*max(1,o.rf*0.9),5*c.pow*c.shk));
   const space=hmax>70;
   const sg=x.createLinearGradient(0,0,0,gy);
   if(space){sg.addColorStop(0,'#010208');sg.addColorStop(0.5,'#0d2556');sg.addColorStop(1,'#a8c6e8')}else{sg.addColorStop(0,'#20508f');sg.addColorStop(1,'#b3cbe2')}

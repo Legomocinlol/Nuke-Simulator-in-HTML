@@ -75,7 +75,6 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
     <button class="tb sm" data-k="ArrowLeft">ВРЕМ−</button>
     <button class="tb sm" data-k="ArrowRight">ВРЕМ+</button>
     <button class="tb sm" data-k="KeyR">СБРОС</button>
-    <button class="tb sm" data-k="KeyY">КОСМОС</button>
     <button class="tb sm" data-k="KeyM">РЕДАКТОР</button>
     <button class="tb sm" data-k="KeyU">СПИСОК БЧ</button>
     <button class="tb sm" data-a="full">⛶</button>
@@ -114,7 +113,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div>
         <canvas id="edCv" width="560" height="400" class="w-full rounded-lg border border-zinc-700 bg-black"></canvas>
-        <div class="text-[11px] text-zinc-500 mt-1 leading-snug">2D-проекция, вид сбоку: так выбранная бомба будет взрываться в игре. Анимация идёт по кругу, горизонтальный масштаб увеличен. Выше 100 км начинается космос.</div>
+        <div class="text-[11px] text-zinc-500 mt-1 leading-snug">2D-проекция, вид сбоку: так выбранная бомба будет взрываться в игре. Анимация идёт по кругу, горизонтальный масштаб увеличен.</div>
         <div id="edPre" class="flex flex-wrap gap-1.5 mt-2"></div>
       </div>
       <div>
@@ -142,14 +141,13 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
         <h1 class="font-black text-5xl leading-none text-white">ПЕПЕЛ-9</h1>
         <span class="px-2.5 py-0.5 rounded-md bg-amber-500 text-zinc-950 font-mono font-black text-xs tracking-wider uppercase shadow">BETA v0.9</span>
       </div>
-      <div class="text-zinc-400 mt-2 mb-6 text-sm">Симулятор запуска баллистической ракеты и ядерного взрыва (бета-версия). Города, село, бункеры, 24 боеголовки (и свои из редактора гриба), пост наблюдателя с биноклем, космическая станция, 4 подземные шахты с автопилотом, режим самолёта и капсулы-жители. Устройство (ПК, планшет, телефон, ТВ) определяется автоматически.</div>
+      <div class="text-zinc-400 mt-2 mb-6 text-sm">Симулятор запуска баллистической ракеты и ядерного взрыва (бета-версия). Города, село, бункеры, 24 боеголовки (и свои из редактора гриба), пост наблюдателя с биноклем, 4 подземные шахты с автопилотом, режим самолёта, кукла-тестер для детонации и капсулы-жители. Устройство (ПК, планшет, телефон, ТВ) определяется автоматически.</div>
       <div class="space-y-2.5">
         <button id="bStart" class="mbtn main">▶ Начать</button>
         <button id="bNew" class="mbtn hidden">↻ Новая симуляция</button>
         <button id="bSet" class="mbtn">⚙ Настройки</button>
         <button id="bKeys" class="mbtn">⌨ Управление</button>
         <button id="bObs" class="mbtn">🔭 Режим наблюдателя (бинокль)</button>
-        <button id="bSpace" class="mbtn">🛰 Космос: станция (друг Зоркого — космонавт)</button>
         <button id="bEdit" class="mbtn">🍄 Редактор гриба (кастомные бомбы)</button>
         <button id="bPlane" class="mbtn">✈ Режим самолёта (сброс бомбы, парашют)</button>
         <button id="bFull" class="mbtn">⛶ Полный экран</button>
@@ -195,7 +193,6 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highli
         <div><kbd>T</kbd> показать/скрыть чат</div>
         <div><kbd>H</kbd> подсказки</div>
         <div><kbd>O</kbd> режим наблюдателя (бинокль с вышки)</div>
-        <div><kbd>Y</kbd> космос: станция с космонавтом (IJKL — вращать планету)</div>
         <div><kbd>M</kbd> редактор гриба (свои бомбы, 2D-превью)</div>
         <div><kbd>U</kbd> свернуть / развернуть список боеголовок</div>
         <div><kbd>V</kbd> автослежение в бинокле · колёсико — зум</div>
@@ -285,6 +282,7 @@ const SD=34,SH=6;
 const SIL=[[-75,-75],[75,-75],[-75,75],[75,75]].map((p,i)=>({id:i,x:p[0],z:p[1],door:0,la:{t:2,x:0,z:0,w:SH+0.5,d:2*SH+1,y0:0.28,y1:0.72,c:[96,102,112],win:0},lb:{t:2,x:0,z:0,w:SH+0.5,d:2*SH+1,y0:0.28,y1:0.72,c:[96,102,112],win:0}}));
 let silSel=0,flyOn=false,planeOn=false,tgtOpen=false,tgtPend=null;
 const OB={x:3600,z:-3900,y0:38,w:8,d:6,h:3.1,dead:false};
+const DOLL={x:44,y:0,z:12};
 OB.dist=hypot(OB.x,OB.z);OB.az=Math.round((atan2(OB.x,OB.z)*180/PI+360)%360);
 
 const NAMES=['Дядя Фёдор','Тётя Зина','Блогер Артём','Курьер Макс','Бабушка Нина','Инженер Петров','Мэр Анатолий','Студент Кирилл','Дворник Рустам','Бухгалтер Лариса','Пекарь Гоша','Таксист Вова','Охранник Серёга','Доктор Айболит','Поэт Всеволод','Тренер Влад','Продавщица Галя','Сантехник Михалыч','Диджей Тоша','Учительница Эльвира','Кассир Олег','Бариста Алиса','Почтальон Печкин','Грузчик Борис','Дизайнер Милана','Хипстер Богдан','Футболист Дима','Риелтор Эдик','Повар Ашот','Садовник Тимур','Лётчик Паша','Пенсионер Семёныч','Астроном Люся','Шахматист Гарик','Стример Никита','Кондуктор Валя','Библиотекарь Ира','Зоолог Захар','Фокусник Антон','Реставратор Яна','Сторож Макар','Кинолог Рита','Монтажник Игорь','Журналистка Соня','Диспетчер Гена','Швея Тамара','Философ Гриша','Маляр Костя'];
@@ -423,7 +421,7 @@ const WEAPONS=[
 {n:'АНТИМАТЕРИЯ',sub:'полная аннигиляция · E=mc²',s:1.35,ty:'anti'},
 {n:'КОНФЕТТИ-БОМБА',sub:'праздник к нам приходит · смешная',s:0.75,ty:'conf'},
 {n:'БОМБА-ПЕЛЬМЕНЬ',sub:'гуманитарная помощь с неба · смешная',s:0.75,ty:'pel'},
-{n:'АСТЕРОИД «ЧИКСУЛУБ»',sub:'привет, динозавры · удар из космоса',s:2.2,ty:'ast'},
+{n:'АСТЕРОИД «ЧИКСУЛУБ»',sub:'привет, динозавры · падение с неба',s:2.2,ty:'ast'},
 {n:'ЗВЕЗДА СМЕРТИ',sub:'орбитальный суперлазер · главный калибр',s:1.15,ty:'ray'},
 {n:'РГЧ «САТАНА-MIRV»',sub:'8 разделяющихся блоков · ковровый удар',s:1.3,ty:'mirv'},
 {n:'КОБАЛЬТ «СУДНЫЙ ДЕНЬ»',sub:'грязная радиоактивная бомба · зелёный пепел',s:1.45,ty:'cobalt'},
@@ -457,8 +455,8 @@ WEAPONS.push(
 {n:'ГРОМОВЕРЖЕЦ «ТОР»',sub:'грозовой шквал · сотни молний бьют по району',s:1.0,ty:'storm'},
 {n:'ПОПКОРН-БОМБА',sub:'кино под открытым небом · смешная · безобидная',s:0.8,ty:'pop'},
 {n:'ТУМАННАЯ «МОЛОКО»',sub:'окутывает город густым туманом · безобидная',s:1.0,ty:'cus',cfg:{pow:1,hkm:2,cap:1.2,stem:0.15,pal:2,fog:1,shk:0.2,hurt:0,flash:0.25,quake:0.15,cool:0.8}},
-{n:'КОСМИЧЕСКИЙ ГРИБ «ИКАР»',sub:'гриб поднимается до космоса · 130 км',s:1.3,ty:'cus',cfg:{pow:1.3,hkm:130,cap:1.6,stem:1.2,pal:0,fog:0,shk:1,hurt:1,flash:1.2,quake:1.4,cool:0.5}},
-{n:'☄️ МЕГАГРИБ «ТЕРМИНАТОР»',sub:'гриб до 200 км · огромный, виден с соседней планеты',s:4,ty:'cus',cfg:{pow:4,hkm:200,cap:3.4,stem:2.2,pal:0,fog:0,shk:2,hurt:2,flash:1.5,quake:3,cool:0.35}},
+{n:'🍄 ГРИБ «ИКАР»',sub:'гриб поднимается до 130 км',s:1.3,ty:'cus',cfg:{pow:1.3,hkm:130,cap:1.6,stem:1.2,pal:0,fog:0,shk:1,hurt:1,flash:1.2,quake:1.4,cool:0.5}},
+{n:'☄️ МЕГАГРИБ «ТЕРМИНАТОР»',sub:'гриб до 200 км · огромный, виден издалека',s:4,ty:'cus',cfg:{pow:4,hkm:200,cap:3.4,stem:2.2,pal:0,fog:0,shk:2,hurt:2,flash:1.5,quake:3,cool:0.35}},
 {n:'СВОЯ БОМБА 1',sub:'настройте в редакторе гриба [M]',s:1,ty:'cus',cfg:dc(),cus:1},
 {n:'СВОЯ БОМБА 2',sub:'настройте в редакторе гриба [M]',s:1,ty:'cus',cfg:dc(),cus:1},
 {n:'СВОЯ БОМБА 3',sub:'настройте в редакторе гриба [M]',s:1,ty:'cus',cfg:dc(),cus:1}
@@ -468,7 +466,7 @@ WT.storm={rf:1.1,rise:0.5,shk:0.5,stem:0,pal:1,vap:0.7,lt:0.9,bld:0.3,kill:1,fl:
 WT.pop={rf:0.8,rise:0.7,shk:0.4,stem:0.5,pal:2,vap:0,lt:0,bld:0,kill:0,fl:0.4,fd:1.6,fc:'255,248,215',quake:0.1,rc:'255,245,215',tb:0.55,ta:0.35,tt:60,react:'pop'};
 })();
 let wsel=0,pend=null,townSel=0,millA=0,fps=60,fpsAcc=0,fpsN=0,thin=1,lastTr=null,wepRects=[];
-let obsOn=false,OBSI=-1,SPI=-1,spaceOn=false,HH=46,TOUCHY=false;
+let obsOn=false,OBSI=-1,HH=46,TOUCHY=false;
 const obs={yaw:0,yawT:0,pit:0.06,pitT:0.06,z:8,zT:8,track:1,vy:0,vp:0},otg2={x:0,y:0,z:0,s:100},EE={on:false,t:0,peak:1,cap:0,fired:false};
 const DEVN={pc:'ПК',tablet:'планшет',phone:'телефон',tv:'ТВ'};
 const OBS_Q={
@@ -512,6 +510,11 @@ function audioInit(){
     AU.sir=c.createOscillator();AU.sir.type='sawtooth';AU.sir.frequency.value=600;
     const slp=c.createBiquadFilter();slp.type='lowpass';slp.frequency.value=1800;
     AU.sG=c.createGain();AU.sG.gain.value=0;AU.sir.connect(slp);slp.connect(AU.sG);AU.sG.connect(AU.muf);AU.sir.start();
+    const oE1=c.createOscillator();oE1.type='sine';oE1.frequency.value=9100;
+    const oE2=c.createOscillator();oE2.type='sine';oE2.frequency.value=11700;
+    AU.earG=c.createGain();AU.earG.gain.value=0;
+    oE1.connect(AU.earG);oE2.connect(AU.earG);AU.earG.connect(AU.muf);
+    oE1.start();oE2.start();
   }catch(e){AU.c=null}
 }
 function inBunkerView(){const h=citizens[sel];return fpOn&&h&&h.bn>=0}
@@ -520,7 +523,7 @@ function audioUpdate(){
   const act=!menuOpen&&!paused;
   const th=act&&R.alive?R.th:0,rv=act&&R.alive?R.rvr:0,ins=inBunkerView();
   AU.master.gain.setTargetAtTime(S.volume/100,t,0.1);
-  AU.muf.frequency.setTargetAtTime(ins?300:spaceOn?90:20000,t,0.25);
+  AU.muf.frequency.setTargetAtTime(ins?300:20000,t,0.25);
   AU.engG.gain.setTargetAtTime((0.55*th+0.3*rv)*(ins?0.7:1),t,0.08);
   AU.engLP.frequency.setTargetAtTime(110+360*th+100*rv,t,0.1);
   AU.crG.gain.setTargetAtTime(0.12*th,t,0.1);
@@ -530,6 +533,8 @@ function audioUpdate(){
   AU.wG.gain.setTargetAtTime(act?clamp(wsp/70,0,0.35)*(0.5+0.5*clamp(R.y/800,0,1)):0,t,0.4);
   AU.sG.gain.setTargetAtTime(act&&sirenOn&&!D?0.08:0,t,0.2);
   AU.sir.frequency.setTargetAtTime(520+260*sin(t*1.6),t,0.05);
+  const ear=(D&&D.t>0.25&&D.t<15)?0.024*clamp(1-(D.t-0.25)/14.75,0,1):0;
+  AU.earG.gain.setTargetAtTime(act?ear:0,t,0.15);
 }
 function boom(delay,vol,lp0){
   const c=AU.c;if(!c)return;const sr=c.sampleRate,n=floor(sr*9),b=c.createBuffer(1,n,sr),d=b.getChannelData(0);let l=0;
@@ -1692,7 +1697,6 @@ function nextDialog(){
 
 function resetSim(){
   obsOn=false;EE.on=false;EE.fired=false;EE.t=0;OB.dead=false;
-  spaceOn=false;PLN=null;BAL=null;EAT=null;
   flyOn=false;planeOn=false;tgtOpen=false;tgtPend=null;resetAP();resetPlane();for(const s of SIL)s.door=0;
   try{$('tgtModal').style.display='none'}catch(e){}
   T=0;D=null;pend=null;townSel=0;parts=[];subs=[];feed=[];dialog=null;sirenOn=false;shake=0;paused=false;mapOpen=false;
@@ -1741,12 +1745,6 @@ function spawnCitizens(){
     o.job='eng';o.age=51;o.trait='geek';o.mem=[];o.cd=RT+25;o.brave=false;
     o.hd=atan2(-OB.x,-OB.z);o.tx=o.x;o.tz=o.z;
     OBSI=o.id;citizens.push(o);
-  }
-  {
-    const q=person('Космонавт Звёздный',265,0,900000);
-    q.lang='ru';q.home=0;q.id=citizens.length;q.y=400000;q.st=13;q.safe=true;q.cosm=true;
-    q.job='eng';q.age=44;q.trait='philo';q.mem=[];q.cd=RT+30;q.tx=q.x;q.tz=q.z;
-    SPI=q.id;citizens.push(q);
   }
 }
 function spawnCitizensLegacy(){
@@ -1995,7 +1993,6 @@ function detonate(pos){
   if(pos){cx=pos.x;cy=pos.y;cz=pos.z}
   else{if(!R.alive)return;cx=R.x+R.ax*RL*0.5;cy=max(2,R.y+R.ay*RL*0.5);cz=R.z+R.az*RL*0.5}
   if(!(pos&&pos.ee)&&!OB.dead&&!EE.fired&&hypot(cx-OB.x,cz-OB.z)<170&&cy<OB.y0+80){triggerEE(cx,cy,cz);return}
-  if(spaceOn&&!(pos&&pos.ee)&&spaceSpecial(wi,wp))return;
   if((!pos||pos.fb)&&(wp.ty==='ast'||wp.ty==='ray'||wp.ty==='mirv')){
     R.alive=false;R.latch=false;
     const dur=wp.ty==='ast'?4.2:wp.ty==='ray'?3.2:2.4;
@@ -2166,7 +2163,7 @@ function stepCitizens(dt){
       if(RT>h.cd&&rnd()<dt*0.25){
         let kq='pre';
         if(D)kq='boom';else if(R.alive&&R.launched)kq=hypot(R.x-OB.x,R.z-OB.z)<1800?'near':'fly';
-        h.q=pick((h.cosm?SP_Q:OBS_Q)[kq]);h.qtr=null;h.qd=5;h.cd=RT+rr(18,40)/talkMul();
+        h.q=pick(OBS_Q[kq]);h.qtr=null;h.qd=5;h.cd=RT+rr(18,40)/talkMul();
       }
       continue;
     }
@@ -2373,7 +2370,7 @@ function stepAI(dt){
 function activeCit(h){return h&&(h.st===0||h.st===1||h.st===2||h.st===7||h.st===8||h.st===9||h.st===10||h.st===11||h.st===12||h.st===13)}
 function nextCit(dir,onlyAct){
   const n=citizens.length;let idx=sel;
-  for(let k=0;k<n;k++){idx=(idx+dir+n)%n;const c=citizens[idx];if((activeCit(c)&&!c.cosm)||(!onlyAct&&!fpOn&&c.st===5))break}
+  for(let k=0;k<n;k++){idx=(idx+dir+n)%n;const c=citizens[idx];if(activeCit(c)||(!onlyAct&&!fpOn&&c.st===5))break}
   if(idx===sel)return;
   const wasFp=fpOn;
   if(wasFp)releaseCit(citizens[sel]);
@@ -2385,7 +2382,6 @@ function possess(){
   return;
   const h=citizens[sel];if(!h)return;
   if(h.obs){enterObs();return}
-  if(h.cosm){enterSpace();return}
   if(h.st===3){sub('Этот житель уже в бункере. Выберите другого (N).',3);fpOn=false;return}
   fpOn=true;fp.yaw=h.hd;fp.pit=0;
   if(h.partner){if(h.partner.partner===h)h.partner.partner=null;h.partner=null}
@@ -2394,7 +2390,6 @@ function possess(){
   cv.classList.add('fp');
 }
 function toggleFPOld(){
-  if(spaceOn){exitSpace();return}
   if(obsOn){exitObs();return}
   if(fpOn){
     const h=citizens[sel];if(h&&h.bn>=0)exitBunker(h);
@@ -2440,7 +2435,7 @@ function findInteract(){
 function doInteract(){
   if(dialog){nextDialog();return}
   const h=citizens[sel];const it=findInteract();
-  if(!it){if(!fpOn&&camMode===1&&!obsOn&&!spaceOn&&!flyOn&&!planeOn&&h&&activeCit(h)&&!h.obs&&!h.cosm){startDialog(h.name,citScript(h))}return}
+  if(!it){if(!fpOn&&camMode===1&&!obsOn&&!flyOn&&!planeOn&&h&&activeCit(h)&&!h.obs){startDialog(h.name,citScript(h))}return}
   if(it.type==='cit'){const c=it.ref;c.hd=atan2(h.x-c.x,h.z-c.z);c.st=1;c.tm=8;if(c.partner){if(c.partner.partner===c)c.partner.partner=null;c.partner=null}startDialog(c.name,citScript(c))}
   else if(it.type==='door')enterBunker(h,it.ref.id);
   else if(it.type==='exit')exitBunker(h);
@@ -3053,6 +3048,135 @@ function gatherSpriteLegacy(x,y,z,size,idx,al,add,dust){
   const it=addItem(tc[2],dust?1:0,null);it.sx=sx;it.sy=sy;it.sr=min(sr,1600);it.al=al;it.idx=idx;it.add=add;
 }
 
+
+/* ===== v9: кукла-тестер детонации ===== */
+function drawTrifoil(x,y,r){
+  g.fillStyle='#141310';g.beginPath();g.arc(x,y,r,0,TAU);g.fill();
+  g.fillStyle='#ffd23e';g.beginPath();g.arc(x,y,r*0.8,0,TAU);g.fill();
+  g.fillStyle='#141310';
+  for(let k=0;k<3;k++){
+    const a=k*(TAU/3)-PI/2;
+    g.beginPath();g.moveTo(x,y);g.arc(x,y,r*0.7,a-0.42,a+0.42);g.closePath();g.fill();
+  }
+  g.beginPath();g.arc(x,y,r*0.26,0,TAU);g.fill();
+  g.fillStyle='#ffd23e';g.beginPath();g.arc(x,y,r*0.16,0,TAU);g.fill();
+}
+function drawDoll(){
+  const t=D?D.t:0;
+  const flash=D?clamp(1-t/1.5,0,1):0;
+  const rad=D?clamp(1-(t-1.5)/45,0,1):0;
+  const ash=D?sstep((t-1.5)/28):0;
+  const ear=(D&&t>0.3&&t<15)?clamp(1-(t-0.3)/14.7,0,1):0;
+  const tilt=D?sstep((t-0.1)/0.8)*1.45+Math.sin(t*9)*0.06*Math.exp(-(t-0.1)/1.2):0;
+  if(!pr(DOLL.x,0.02,DOLL.z))return;
+  const k=FOCAL/PS.z;
+  const px=PS.x,feetY=PS.y;
+  const kV=max(k,0.75);
+  const pw=0.58*k,ph=0.15*k,py=feetY-ph;
+  // plinth
+  g.fillStyle='#1e2126';g.fillRect(px-pw,feetY-ph,pw*2,ph+3);
+  g.fillStyle='#f5b52e';g.fillRect(px-pw,feetY-ph,pw*2,Math.max(2,0.05*k));
+  // radiation glow behind
+  if(rad>0.03){
+    g.save();g.globalCompositeOperation='lighter';
+    const gr=g.createRadialGradient(px,py-0.95*kV,0,px,py-0.95*kV,2.4*kV);
+    gr.addColorStop(0,'rgba(126,255,148,'+(0.5*rad)+')');gr.addColorStop(0.4,'rgba(88,232,124,'+(0.26*rad)+')');gr.addColorStop(1,'rgba(88,232,124,0)');
+    g.fillStyle=gr;g.beginPath();g.arc(px,py-0.95*kV,2.4*kV,0,TAU);g.fill();g.restore();
+  }
+  // flash burst
+  if(flash>0.02){
+    g.save();g.globalCompositeOperation='lighter';
+    const fr=2.7*kV*(1+t*0.7);
+    const gr2=g.createRadialGradient(px,py-1.05*kV,0,px,py-1.05*kV,fr);
+    gr2.addColorStop(0,'rgba(255,252,235,'+(0.9*flash)+')');gr2.addColorStop(0.35,'rgba(255,214,130,'+(0.5*flash)+')');gr2.addColorStop(1,'rgba(255,170,80,0)');
+    g.fillStyle=gr2;g.beginPath();g.arc(px,py-1.05*kV,fr,0,TAU);g.fill();g.restore();
+  }
+  // mannequin (rotates around feet)
+  const bodyC=ash>0.02?'rgb('+Math.round(lerp(222,86,ash))+','+Math.round(lerp(218,84,ash))+','+Math.round(lerp(208,82,ash))+')':'rgb(222,218,208)';
+  const green=rad>0.03?'rgb('+Math.round(lerp(222,96,rad*0.6))+','+Math.round(lerp(218,255,rad*0.6))+','+Math.round(lerp(208,128,rad*0.6))+')':bodyC;
+  g.save();g.translate(px,py);g.rotate(tilt);
+  g.strokeStyle=green;g.lineCap='round';
+  g.lineWidth=Math.max(2,0.13*k);
+  g.beginPath();g.moveTo(-0.13*k,0);g.lineTo(-0.13*k,-0.6*k);g.stroke();
+  g.beginPath();g.moveTo(0.13*k,0);g.lineTo(0.13*k,-0.6*k);g.stroke();
+  g.lineWidth=Math.max(3,0.46*k);
+  g.beginPath();g.moveTo(0,-0.58*k);g.lineTo(0,-1.3*k);g.stroke();
+  g.lineWidth=Math.max(1.6,0.12*k);
+  g.beginPath();g.moveTo(-0.22*k,-1.18*k);g.lineTo(-0.33*k,-0.78*k);g.stroke();
+  g.beginPath();g.moveTo(0.22*k,-1.18*k);g.lineTo(0.33*k,-0.78*k);g.stroke();
+  // head + crash-test headset
+  g.fillStyle=green;g.beginPath();g.arc(0,-1.5*k,Math.max(2.2,0.18*k),0,TAU);g.fill();
+  g.fillStyle='#23262c';g.beginPath();g.ellipse(0,-1.53*k,0.225*k,0.215*k,0,0,TAU);g.fill();
+  g.fillStyle='#39424e';
+  g.beginPath();g.arc(-0.2*k,-1.5*k,Math.max(1.4,0.072*k),0,TAU);g.fill();
+  g.beginPath();g.arc(0.2*k,-1.5*k,Math.max(1.4,0.072*k),0,TAU);g.fill();
+  g.fillStyle='#ffd23e';g.beginPath();g.arc(0,-1.46*k,Math.max(1.2,0.062*k),0,TAU);g.fill();
+  // radiation trefoil on chest
+  if(rad>0.05){
+    g.globalAlpha=rad*(0.6+0.4*sin(performance.now()*0.008));
+    drawTrifoil(0,-0.98*k,Math.max(3,0.15*k));
+    g.globalAlpha=1;
+  }
+  // ash coat over the mannequin
+  if(ash>0.04){
+    const ac='rgba(98,96,94,'+(0.82*ash)+')';
+    g.strokeStyle=ac;g.lineCap='round';
+    g.lineWidth=Math.max(3,0.46*k);g.beginPath();g.moveTo(0,-0.58*k);g.lineTo(0,-1.3*k);g.stroke();
+    g.lineWidth=Math.max(2,0.13*k);
+    g.beginPath();g.moveTo(-0.13*k,0);g.lineTo(-0.13*k,-0.6*k);g.stroke();
+    g.beginPath();g.moveTo(0.13*k,0);g.lineTo(0.13*k,-0.6*k);g.stroke();
+    g.fillStyle=ac;g.beginPath();g.arc(0,-1.5*k,Math.max(2.2,0.18*k),0,TAU);g.fill();
+    g.beginPath();g.ellipse(0,-1.53*k,0.225*k,0.215*k,0,0,TAU);g.fill();
+  }
+  g.restore();
+  // ringing-ear arcs
+  if(ear>0.03){
+    g.save();g.globalCompositeOperation='lighter';
+    const hx=px+Math.sin(tilt)*1.5*kV,hy=py-Math.cos(tilt)*1.5*kV;
+    for(let i=0;i<3;i++){
+      const rr2=(0.34+i*0.24)*kV;
+      const al2=ear*(1-i*0.28);
+      g.strokeStyle='rgba(255,214,120,'+(al2*0.85)+')';g.lineWidth=Math.max(1.2,0.045*kV);
+      g.beginPath();g.arc(hx,hy,rr2,-1.35,1.35);g.stroke();
+      g.beginPath();g.arc(hx,hy,rr2,PI-1.35,PI+1.35);g.stroke();
+    }
+    g.restore();
+  }
+  // falling ash specks
+  if(ash>0.05){
+    g.fillStyle='rgba(152,150,148,'+(0.5*ash)+')';
+    for(let i=0;i<14;i++){
+      const sx=px+Math.sin(i*2.3+t*0.7)*0.9*kV;
+      const sy=py-(1.95-((t*0.55+i*0.31)%1.6)*1.95)*kV;
+      if(sy<0||sy>H)continue;
+      const r=Math.max(1.1,0.028*kV+(i%3)*0.7);
+      g.fillRect(sx,sy,r,r);
+    }
+  }
+  // label — clamped into the screen so it stays readable from any camera
+  const lines=[];
+  lines.push({t:'КУКЛА-ТЕСТ',c:'#fde68a',bold:1,sz:kV>=1.2?12:11});
+  if(!D)lines.push({t:'crash-test · ждёт детонацию',c:'#a1a1aa',sz:9});
+  else{
+    if(flash>0.05)lines.push({t:'💥 Вспышка '+Math.round(flash*100)+'%',c:'#fff3c4',sz:9.5});
+    if(rad>0.05)lines.push({t:'☢ Радиация '+Math.round(rad*100)+'%',c:'#4ade80',sz:9.5});
+    if(ear>0.05)lines.push({t:'🔊 Звон в ушах',c:'#fcd34d',sz:9.5});
+    if(ash>0.05)lines.push({t:'🌫 Пепел '+Math.round(ash*100)+'%',c:'#c4c4c8',sz:9.5});
+  }
+  let bw=0;for(const ln of lines){g.font=(ln.bold?'bold ':'')+ln.sz+'px ui-monospace,monospace';bw=max(bw,g.measureText(ln.t).width)}
+  bw+=16;const lh=15,bh=lines.length*lh+10;
+  let lpx=clamp(px,bw/2+8,W-bw/2-8);
+  let lby=py-2.35*kV-bh;if(lby<8)lby=Math.min(H-bh-8,py+2.0*kV);
+  g.fillStyle='rgba(5,8,12,0.72)';g.beginPath();g.roundRect(lpx-bw/2,lby,bw,bh,7);g.fill();
+  g.textAlign='center';
+  for(let i=0;i<lines.length;i++){
+    g.font=(lines[i].bold?'bold ':'')+lines[i].sz+'px ui-monospace,monospace';
+    g.fillStyle=lines[i].c;
+    g.fillText(lines[i].t,lpx,lby+15+i*lh);
+  }
+  g.textAlign='left';
+}
+
 function renderOutdoor(rdt){
   const sk=SKY[S.sky];
   drawSkyGround(sk);drawAtmo();drawGroundDetail();drawDecals();drawTargetMark();drawShadow();if(!obsOn)drawWindStreaks(rdt);
@@ -3095,6 +3219,10 @@ function renderOutdoor(rdt){
     if(fpOn&&i===sel)continue;
     toCam(h.x,h.y+1,h.z,tc);const z=tc[2];if(z<NEAR||z>(obsOn?700*obs.z:700)||abs(tc[0])>(z+3)*VH+3)continue;
     const it=addItem(z,3,h);it.idx=i;
+  }
+  {
+    const zd=zdep(DOLL.x,0.3,DOLL.z);
+    if(zd>-40&&zd<1600)addItem(zd,28,null);
   }
   if(R.alive){
     addItem(zdep(R.x+R.ax*RL*0.5,R.y+R.ay*RL*0.5,R.z+R.az*RL*0.5),4,null);
@@ -3182,6 +3310,7 @@ function renderOutdoor(rdt){
       case 25:drawSiloPit(it.o);break;
       case 26:drawPlane(it.o,it.z);break;
       case 27:drawBomb(it.o,it.z);break;
+      case 28:drawDoll();break;
       case 22:drawLamp(it.o,it.z);break;
       case 23:drawBox(it.o.b,it.z);drawBox(it.o.c2,it.z);break;
       case 20:{
@@ -3333,7 +3462,7 @@ function drawHUD(){
   drawSegs([['РЕЖИМ',mode,mc],['БЧ',WEAPONS[wsel].n,'#fb7185'],['ВЫСОТА',alt.toFixed(0)+' м'],['СКОРОСТЬ',sp.toFixed(0)+' м/с'],['ТОПЛИВО',(R.fuel/FUEL0*100).toFixed(0)+'%',R.fuel<900?'#f87171':'#e5e7eb'],['ВЕТЕР',ws.toFixed(1)+' м/с '+wd.toFixed(0)+'°','#7dd3fc'],['ПОГОДА',WXN[WX.k],'#c4b5fd'],['ВРЕМЯ','×'+timeScale,timeScale!==1?'#fbbf24':'#e5e7eb']].filter((s,i)=>DEV!=='phone'||i===0||i===2||i===3||i===4),17,fs);
   if(HH>30){
     g.font=(fs-1)+'px ui-monospace,monospace';g.fillStyle='#9ca3af';g.textAlign='center';
-    const t=obsOn?'IJKL поворот бинокля · колёсико зум · V автослежение · O выйти · -/+ ветер (0 штиль) · 1-9 БЧ · Shift тяга · Enter взрыв':fpOn?'WASD ходьба · мышь взгляд · E действие · B бункер · F выйти · -/+ ветер (0 штиль) · 1-9 / Q,Z БЧ · Shift тяга · Enter взрыв':'Shift/↑ тяга · Ctrl/X/↓ реверс · WASD наклон · -/+ ветер (0 штиль) · 1-9 БЧ · Enter взрыв · Пробел пауза · ←/→ время · O бинокль (IJKL) · Y космос · M редактор · U список БЧ · F полёт камеры · Ё самолёт · Tab карта и цель';
+    const t=obsOn?'IJKL поворот бинокля · колёсико зум · V автослежение · O выйти · -/+ ветер (0 штиль) · 1-9 БЧ · Shift тяга · Enter взрыв':fpOn?'WASD ходьба · мышь взгляд · E действие · B бункер · F выйти · -/+ ветер (0 штиль) · 1-9 / Q,Z БЧ · Shift тяга · Enter взрыв':'Shift/↑ тяга · Ctrl/X/↓ реверс · WASD наклон · -/+ ветер (0 штиль) · 1-9 БЧ · Enter взрыв · Пробел пауза · ←/→ время · O бинокль (IJKL) · M редактор · U список БЧ · F полёт камеры · Ё самолёт · Tab карта и цель';
     g.fillText(t,W/2,38);
   }
   if(S.eraFx){
@@ -3362,7 +3491,7 @@ function drawHUD(){
     g.fillStyle='#fde68a';g.fillText(sk.t,W/2,y+20);g.globalAlpha=1;
   }
   const h=citizens[sel];
-  if((camMode===1||fpOn)&&h&&!dialog&&!obsOn&&!spaceOn&&!flyOn&&!planeOn){
+  if((camMode===1||fpOn)&&h&&!dialog&&!obsOn&&!flyOn&&!planeOn){
     const bw=min(520,TOUCHY?max(200,W-440):W-24),bx=W/2-bw/2,by=H-86;
     g.fillStyle='rgba(8,10,12,0.72)';g.beginPath();g.roundRect(bx,by,bw,70,10);g.fill();
     g.strokeStyle='hsl('+h.hue+',62%,55%)';g.lineWidth=2;g.stroke();
@@ -3493,7 +3622,6 @@ function drawMap(){
       g.fillStyle='rgba(255,255,255,0.2)';g.beginPath();g.moveTo(p[0],p[1]);g.arc(p[0],p[1],36,fp.yaw-PI/2-0.6,fp.yaw-PI/2+0.6);g.closePath();g.fill();
     }
   }
-  if(MAPMINI)return;
   g.fillStyle='rgba(0,0,0,0.65)';g.fillRect(0,0,W,40);
   g.textAlign='left';g.font='bold 14px ui-monospace,monospace';g.fillStyle='#86efac';g.fillText('СПУТНИК «ОКО-ЛЕГОМОЦИН» · вид сверху · Tab — закрыть',14,25);
   g.textAlign='right';g.font='12px ui-monospace,monospace';g.fillStyle='#a1a1aa';g.fillText('ЛКМ-перетаскивание: сдвиг · колесо: масштаб · клик — цель для автопилота · Shift+клик — следить',W-14,25);
@@ -3557,7 +3685,6 @@ addEventListener('keydown',e=>{
     case 'KeyO':if(obsOn)exitObs();else enterObs();break;
     case 'KeyU':wlOpen=!wlOpen;break;
     case 'KeyM':openEditor();break;
-    case 'KeyY':if(spaceOn)exitSpace();else enterSpace();break;
     case 'Backquote':if(planeOn)exitPlane();else enterPlane();break;
     case 'Comma':setSilo(silSel-1);break;
     case 'Period':setSilo(silSel+1);break;
@@ -3566,8 +3693,7 @@ addEventListener('keydown',e=>{
     case 'PageDown':setTL(tli-1);break;
     case 'Home':setTL(3);break;
     case 'End':setTL(TL.length-1);break;
-    case 'KeyV':if(spaceOn){SPC.track=SPC.track?0:1;if(!SPC.track){SPC.lonT=SPC.lon;SPC.latT=SPC.lat;SPC.zT=SPC.z}sub(SPC.track?'Слежение за районом пуска':'Ручное вращение планеты',1.5);break}
-      if(obsOn){if(obs.track){obs.track=0;obs.yawT=obs.yaw;obs.pitT=obs.pit;obs.zT=obs.z;sub('Ручное наведение (плавное, IJKL)',1.5)}else{obs.track=1;sub('Автослежение включено',1.5)}}break;
+    case 'KeyV':if(obsOn){if(obs.track){obs.track=0;obs.yawT=obs.yaw;obs.pitT=obs.pit;obs.zT=obs.z;sub('Ручное наведение (плавное, IJKL)',1.5)}else{obs.track=1;sub('Автослежение включено',1.5)}}break;
     case 'KeyH':S.hints=S.hints?0:1;saveS();break;
     case 'KeyB':{toggleChute();break;
       if(!fpOn){if(!activeCit(citizens[sel]))nextCit(1,true);possess()}
@@ -3613,7 +3739,7 @@ addEventListener('mouseup',e=>{
         const r=wepRects[i];
         if(e.clientX>=r.x&&e.clientX<=r.x+r.w&&e.clientY>=r.y&&e.clientY<=r.y+r.h){selectWeapon(r.i);return}
       }
-      if(!fpOn&&!spaceOn){
+      if(!fpOn){
         let best=-1,bd=1e9;
         for(const c of citScreen){const d=hypot(c.x-e.clientX,c.y-e.clientY);if(d<c.r+6&&d<bd){bd=d;best=c.i}}
         if(best>=0){sel=best;camMode=1;userCam=true;sub('Следим за: '+citizens[sel].name,2)}
@@ -3629,7 +3755,7 @@ addEventListener('mousemove',e=>{
   moved+=abs(dx)+abs(dy);
   const sens=0.0014*S.sens;
   if(mapOpen){if(dragging){mapV.x-=dx/mapV.s;mapV.z+=dy/mapV.s}return}
-  if(obsOn||spaceOn||flyOn||planeOn){if(dragging)lookDelta(dx,dy,false);return}
+  if(obsOn||flyOn||planeOn){if(dragging)lookDelta(dx,dy,false);return}
   if(fpOn){fp.yaw+=dx*sens;fp.pit=clamp(fp.pit-dy*sens,-1.4,1.4)}
   else if(dragging){orbit.yaw+=dx*sens;orbit.pit=clamp(orbit.pit-dy*sens,-1.5,0.9)}
 });
@@ -3639,7 +3765,6 @@ cv.addEventListener('wheel',e=>{
   if(fpOn)return;
   if(flyOn){fly.spd=clamp(fly.spd*exp(-e.deltaY*0.0015),15,20000);return}
   if(planeOn){PCAM.d=clamp(PCAM.d*exp(e.deltaY*0.0015),25,400);return}
-  if(spaceOn){SPC.track=0;SPC.zT=clamp(SPC.zT*exp(-e.deltaY*0.0015),0.6,6);return}
   if(obsOn){obs.track=0;obs.zT=clamp(obs.zT*exp(-e.deltaY*0.0015),1.5,40);return}
   const lim=[[20,90000],[3,200],[100,4000]][camMode];
   distT[camMode]=clamp(distT[camMode]*exp(e.deltaY*0.0012),lim[0],lim[1]);
@@ -3762,11 +3887,7 @@ function drawWeaponsTouch(){
   g.fillStyle=fps<12?'#f87171':'#9ca3af';g.fillText('FPS '+fps.toFixed(fps<10?1:0)+' · '+DEVN[DEV],x+6,y+40);
 }
 function drawExtras(){
-  if(PLN&&PLN.t>4.2&&!spaceOn){
-    g.save();g.textAlign='center';g.fillStyle='rgba(60,0,0,0.78)';g.fillRect(CX-230,HH+54,460,52);g.strokeStyle='#ef4444';g.lineWidth=2;g.strokeRect(CX-230,HH+54,460,52);
-    g.font='bold 20px ui-monospace,monospace';g.fillStyle='#fecaca';g.fillText('ЗЕМЛЯ УНИЧТОЖЕНА АНТИМАТЕРИЕЙ',CX,HH+78);g.font='12px ui-monospace,monospace';g.fillStyle='#fca5a5';g.fillText('Это уже архив. Возврат к реальности — клавиша R',CX,HH+96);g.restore();
-  }
-  if(!obsOn&&!spaceOn&&!OB.dead&&pr(OB.x,OB.y0+2,OB.z)){
+  if(!obsOn&&!OB.dead&&pr(OB.x,OB.y0+2,OB.z)){
     const dd=hypot(cam.x-OB.x,cam.y-OB.y0,cam.z-OB.z),x=clamp(PS.x,24,W-24),y=clamp(PS.y,HH+14,H-34);
     g.save();g.globalAlpha=0.85;g.strokeStyle='#67e8f9';g.lineWidth=2;
     g.beginPath();g.moveTo(x,y-9);g.lineTo(x+9,y);g.lineTo(x,y+9);g.lineTo(x-9,y);g.closePath();g.stroke();
@@ -3839,7 +3960,7 @@ function enterObs(){
   const o=citizens[OBSI];
   if(OB.dead||!o||o.st===6){sub('Наблюдательный пост уничтожен. R — перезапуск.',3.5);return}
   if(fpOn)toggleFP();
-  spaceOn=false;flyOn=false;planeOn=false;obsOn=true;mapOpen=false;dialog=null;sel=OBSI;
+  flyOn=false;planeOn=false;obsOn=true;mapOpen=false;dialog=null;sel=OBSI;
   obs.yaw=obs.yawT=atan2(-OB.x,-OB.z);obs.pit=obs.pitT=0.06;obs.z=obs.zT=8;obs.track=1;
   sub('Бинокль: IJKL или мышь — поворот, колесо/щипок — зум, V — автослежение, O — выход',5);
 }
@@ -3876,7 +3997,6 @@ function lookDelta(dx,dy,touch){
   if(mapOpen){mapV.x-=dx/mapV.s;mapV.z+=dy/mapV.s;return}
   if(flyOn){fly.yaw+=dx*sens;fly.pit=clamp(fly.pit-dy*sens,-1.5,1.5);return}
   if(planeOn){PCAM.yo+=dx*sens;PCAM.po=clamp(PCAM.po-dy*sens,-0.5,1.2);PCAM.drag=1;return}
-  if(spaceOn){SPC.track=0;const k=sens*1.2/pow(SPC.zT,0.6);SPC.lonT-=dx*k;SPC.latT=clamp(SPC.latT+dy*k,-1.3,1.3);return}
   if(obsOn){obs.track=0;const k=sens/pow(obs.zT,0.75);obs.yawT+=dx*k;obs.pitT=clamp(obs.pitT-dy*k,-0.2,1.5);return}
   if(fpOn){fp.yaw+=dx*sens;fp.pit=clamp(fp.pit-dy*sens,-1.4,1.4)}
   else{orbit.yaw+=dx*sens;orbit.pit=clamp(orbit.pit-dy*sens,-1.5,0.9)}
@@ -3885,7 +4005,6 @@ function zoomBy(f){
   if(mapOpen){mapV.s=clamp(mapV.s/f,0.05,6);return}
   if(flyOn){fly.spd=clamp(fly.spd/f,15,20000);return}
   if(planeOn){PCAM.d=clamp(PCAM.d*f,25,400);return}
-  if(spaceOn){SPC.track=0;SPC.zT=clamp(SPC.zT/f,0.6,6);return}
   if(obsOn){obs.track=0;obs.zT=clamp(obs.zT/f,1.5,40);return}
   if(fpOn)return;
   const lim=[[20,90000],[3,200],[100,4000]][camMode];
@@ -3901,7 +4020,7 @@ function handleTap(x,y){
     return;
   }
   for(let i=0;i<wepRects.length;i++){const r=wepRects[i];if(x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h){selectWeapon(r.i);return}}
-  if(!fpOn&&!obsOn&&!spaceOn){
+  if(!fpOn&&!obsOn){
     let best=-1,bd=1e9;
     for(const c of citScreen){const d=hypot(c.x-x,c.y-y);if(d<c.r+10&&d<bd){bd=d;best=c.i}}
     if(best>=0){sel=best;camMode=1;userCam=true;sub('Следим за: '+citizens[sel].name,2)}
@@ -4014,13 +4133,6 @@ wireTouch();
 const PALF=[];for(let i=0;i<8;i++){const k=i/7;PALF.push(mkSpr([146+98*k,152+94*k,160+90*k]))}
 const FOG_Q=['Ничего не вижу! Кто выключил город?','Туман такой, что я потерял собственные ноги.','Это туман или мы уже на облаке?','Ау! Есть кто живой? Я тут... кажется, слева.','Красиво. Но я только что обнял столб.','Туман — это когда соседа слышно, а видно только его тапки.'];
 const POP_Q=['Попкорн с неба! Кто заказывал кино?','Солёный, сладкий — мне всё равно, я под зонтом из ведёрка.','Хрум-хрум! Это лучший апокалипсис.','Теперь только комедии, пожалуйста!','Горячий! Ай! Но вкусно.','Масла бы побольше.'];
-const SP_Q={
-pre:['Привет, Зоркий! Отсюда твоя вышка — точка на точке. Зато вся планета видна.','Земля такая маленькая. И все на ней такие маленькие.','Станция дрожит... или это я от восторга.','Мне тут пельмени не присылали? Нет? Эх...','Передайте Зоркому: бинокль — это хорошо, а иллюминатор — лучше.'],
-fly:['Ого, пуск! Отсюда ракета — как спичка.','Зоркий, ты видел?! Я с орбиты вижу огонёк!','Земляне опять запускают. Отсюда красиво, оттуда — страшно.'],
-boom:['Вспышка на Земле! Иллюминатор потемнел сам.','Отсюда гриб — как крошечная плесень на планете.','Записываю в бортжурнал: «Земля бунтует, но красиво».'],
-near:['Ого, что-то летит к вышке Зоркого! Зоркий, пригнись!','Это что, ракета в сторону поста? Сейчас позвоню другу...']
-};
-OBS_Q.pre.push('Мой друг-космонавт на орбите тоже всё видит. Помахать ему рукой? Он не заметит, но приятно.','Звёздный на станции? Передайте ему привет — у него вид получше моего.');
 Object.assign(BOOMTXT,{volc:'ИЗВЕРЖЕНИЕ! Небо стало пеплом.',storm:'ГРОМ И МОЛНИИ! Небеса разверзлись.',pop:'ПОП-ПОП-ПОП! Попкорн с неба.',cus:'КАСТОМНАЯ ДЕТОНАЦИЯ!'});
 let wlOpen=false,edOpen=false,edCfg=null,edEls={},shkPx=0;
 const SHK_M=[0,1,2.2,4.6];
@@ -4051,7 +4163,7 @@ function drawWeapons(){
   g.font='10px ui-monospace,monospace';g.fillStyle='#d1d5db';
   g.fillText(w.sub.length>64?w.sub.slice(0,62)+'…':w.sub,x0+9,y0+28);
   g.font='9.5px ui-monospace,monospace';g.fillStyle=fps<12?'#f87171':'#7c8794';
-  g.fillText('[U] список · [Q/Z] смена · FPS '+fps.toFixed(fps<10?1:0)+' · '+DEVN[DEV]+(spaceOn?' · ОРБИТА':''),x0+9,y0+40);
+  g.fillText('[U] список · [Q/Z] смена · FPS '+fps.toFixed(fps<10?1:0)+' · '+DEVN[DEV],x0+9,y0+40);
   wepRects.push({i:-100,x:x0,y:y0,w:bw,h:bh});
   if(wlOpen){
     const cols=3,rh=TOUCHY?24:19,cw=min(208,(W-22)/cols),rows=Math.ceil(n/cols),ly=y0+bh+4;
@@ -4083,7 +4195,7 @@ function detExtra(wp,ty,cx,cy,cz,s,Q){
     if(camMode===0)distT[0]=max(distT[0],min(70000,4200*s*(1+ty.hkm/28)));
     if(ty.fog>0)spawnFog(cx,cz,s,ty.fog,Q);
     if(ty.hkm>=100)D.atm=max(D.atm,0.9);
-    if(ty.hkm>=100)feedAdd('ШТАБ','Гриб пересёк линию Кармана (100 км). Станция на связи: «Вижу, привет!»','#a5b4fc');
+    if(ty.hkm>=100)feedAdd('ШТАБ','Гриб пересёк линию Кармана (100 км). Это уже другая планета.','#a5b4fc');
     if(ty.kill&&ty.hkm>=40)debris(floor(120*Q.dm),50,150,6*s,0.85,12,cx,cz,0);
   }
   if(wp.ty==='volc'){debris(floor(300*Q.dm),60,210,6*s*2.4,0.95,13,cx,cz,0);debris(floor(160*Q.dm),50,130,8*s*2,0.2,16,cx,cz,1)}
@@ -4117,16 +4229,13 @@ function drawFogLayer(){
   }
 }
 function aimInput(bp,by,rdt){
-  if(!paused)tickFx(rdt);
-  if((bp||by)&&!obsOn&&!spaceOn&&!flyOn&&!planeOn)enterObs();
-  const sx=spaceOn,o=sx?SPC:obs;
-  if((bp||by)&&o.track){o.track=0;if(sx){SPC.lonT=SPC.lon;SPC.latT=SPC.lat;SPC.zT=SPC.z}else{obs.yawT=obs.yaw;obs.pitT=obs.pit;obs.zT=obs.z}}
-  if(!obsOn&&!sx)return;
-  const tv=(sx?0.42:0.34)/pow(sx?SPC.zT:obs.zT,0.5),k=1-exp(-rdt*2.6);
-  o.vy+=(by*tv-o.vy)*k;o.vp+=(bp*tv-o.vp)*k;
-  if(abs(o.vy)>1e-5||abs(o.vp)>1e-5){
-    if(sx){SPC.lonT+=o.vy*rdt;SPC.latT=clamp(SPC.latT+o.vp*rdt,-1.3,1.3)}
-    else{obs.yawT+=o.vy*rdt;obs.pitT=clamp(obs.pitT+o.vp*rdt,-0.2,1.5)}
+  if((bp||by)&&!obsOn&&!flyOn&&!planeOn)enterObs();
+  if((bp||by)&&obs.track){obs.track=0;obs.yawT=obs.yaw;obs.pitT=obs.pit;obs.zT=obs.z}
+  if(!obsOn)return;
+  const tv=0.34/pow(obs.zT,0.5),k=1-exp(-rdt*2.6);
+  obs.vy+=(by*tv-obs.vy)*k;obs.vp+=(bp*tv-obs.vp)*k;
+  if(abs(obs.vy)>1e-5||abs(obs.vp)>1e-5){
+    obs.yawT+=obs.vy*rdt;obs.pitT=clamp(obs.pitT+obs.vp*rdt,-0.2,1.5);
   }
 }
 
@@ -4134,7 +4243,7 @@ function aimInput(bp,by,rdt){
 const ED_BASE={pow:1,hkm:12,cap:1,stem:1,pal:0,fog:0,shk:1,hurt:1,flash:1,quake:1,cool:1};
 const ED_DEF=[
 ['pow','Мощность',0.2,5,0.05,v=>'×'+v.toFixed(2)],
-['hkm','Высота подъёма гриба',1,200,1,v=>v+' км'+(v>=100?' · КОСМОС':'')],
+['hkm','Высота подъёма гриба',1,200,1,v=>v+' км'],
 ['cap','Ширина шляпки',0.3,4,0.05,v=>'×'+v.toFixed(2)],
 ['stem','Толщина ножки',0,2.5,0.05,v=>v<0.05?'нет':'×'+v.toFixed(2)],
 ['fog','Туман над городом',0,1,0.05,v=>Math.round(v*100)+'%'],
@@ -4149,7 +4258,7 @@ const ED_PRE=[
 ['🔥 ОГРОМНЫЙ ГРИБ «ТЕРАТОР» ×4',{pow:4,hkm:150,cap:3.0,stem:1.8,pal:0,fog:0,shk:1.8,hurt:1.5,flash:1.4,quake:2.4,cool:0.5}],
 ['🌑 Огромнейший ×5 «ТЕРМИНАТОР»',{pow:5,hkm:200,cap:3.6,stem:2.2,pal:0,fog:0,shk:2,hurt:2,flash:1.5,quake:3,cool:0.35}],
 ['🌫 Туманная',{pow:1,hkm:2,cap:1.2,stem:0.15,pal:2,fog:1,shk:0.2,hurt:0,flash:0.25,quake:0.15,cool:0.8}],
-['🚀 Гриб до космоса',{pow:1.3,hkm:130,cap:1.6,stem:1.2,pal:0,fog:0,shk:1,hurt:1,flash:1.2,quake:1.4,cool:0.5}],
+['🚀 Гриб до 130 км',{pow:1.3,hkm:130,cap:1.6,stem:1.2,pal:0,fog:0,shk:1,hurt:1,flash:1.2,quake:1.4,cool:0.5}],
 ['🍄 Классика',{}],
 ['🌈 Радужный (безобидный)',{pow:1,hkm:10,cap:1.3,stem:0.8,pal:3,fog:0,shk:0.4,hurt:0,flash:0.5,quake:0.2,cool:1}],
 ['☣ Токсичная пустошь',{pow:1.2,hkm:18,cap:1.1,stem:1,pal:4,fog:0.35,shk:0.9,hurt:1.2,flash:0.8,quake:0.8,cool:0.7}],
@@ -4227,15 +4336,12 @@ function edDraw(c,t){
   const x=cvE.getContext('2d'),w=cvE.width,h=cvE.height,gy=h-62;
   const o=cfgToWT(c,c.pow),hk=c.hkm,hmax=max(14,hk*1.18),ky=(gy-28)/hmax,cx0=w*0.5;
   const kx=min(40,(w*0.44)/max(1,0.95*c.pow*(0.55+0.45*o.rf)+0.4*c.pow*max(1,o.rf*0.9),5*c.pow*c.shk));
-  const space=hmax>70;
   const sg=x.createLinearGradient(0,0,0,gy);
-  if(space){sg.addColorStop(0,'#010208');sg.addColorStop(0.5,'#0d2556');sg.addColorStop(1,'#a8c6e8')}else{sg.addColorStop(0,'#20508f');sg.addColorStop(1,'#b3cbe2')}
+  sg.addColorStop(0,'#20508f');sg.addColorStop(1,'#b3cbe2');
   x.fillStyle=sg;x.fillRect(0,0,w,gy);
-  if(space){x.fillStyle='rgba(255,255,255,0.85)';for(let i=0;i<60;i++)x.fillRect((i*97.3)%w,(i*53.7)%(gy*0.5),1.4,1.4)}
   const step=hmax>90?25:hmax>35?10:hmax>16?5:2;
   x.font='10px ui-monospace,monospace';x.textAlign='left';x.lineWidth=1;
   for(let a=step;a<=hmax;a+=step){const yy=gy-a*ky;x.strokeStyle='rgba(255,255,255,0.15)';x.beginPath();x.moveTo(0,yy);x.lineTo(w,yy);x.stroke();x.fillStyle='rgba(255,255,255,0.65)';x.fillText(a+' км',4,yy-3)}
-  if(hmax>100){const yk=gy-100*ky;x.setLineDash([6,5]);x.strokeStyle='rgba(255,215,90,0.9)';x.beginPath();x.moveTo(0,yk);x.lineTo(w,yk);x.stroke();x.setLineDash([]);x.fillStyle='#fde047';x.textAlign='right';x.fillText('граница космоса · 100 км',w-6,yk-4);x.textAlign='left'}
   x.fillStyle='#2d4a2c';x.fillRect(0,gy,w,h-gy);
   x.fillStyle='#1c2430';
   for(let i=0;i<26;i++){const bh=10+((i*37)%5)*7+((i*13)%3)*5;x.fillRect(i*(w/26)+1,gy-bh*0.6,w/26-3,bh*0.6+2)}
@@ -4264,7 +4370,6 @@ function edDraw(c,t){
   x.fillText('T+ '+t.toFixed(0)+' с · высота гриба '+cyKm.toFixed(1)+' км · ударная волна '+rsKm.toFixed(1)+' км',8,h-40);
   x.fillStyle='#a7f3d0';
   x.fillText((c.hurt>0.02?'разрушает город (испарение ≈ '+(1.1*s*c.hurt).toFixed(1)+' км)':'безобидная: город цел')+(c.fog>0.2?' · туман '+Math.round(c.fog*100)+'%':''),8,h-22);
-  if(cyKm>=100){x.fillStyle='#fde047';x.font='bold 15px ui-monospace,monospace';x.textAlign='center';x.fillText('ГРИБ ВЫШЕЛ В КОСМОС!',cx0,22);x.textAlign='left'}
   x.fillStyle='rgba(255,255,255,0.5)';x.font='10px ui-monospace,monospace';x.textAlign='right';x.fillText('горизонтально: 1 км = '+kx+' px',w-6,h-6);x.textAlign='left';
 }
 function edTick(){if(!edOpen)return;edDraw(edCfg,((performance.now()%12500)/12500)*80);requestAnimationFrame(edTick)}
@@ -4273,362 +4378,9 @@ $('edSave').onclick=()=>edSave(false);
 $('edUse').onclick=()=>edSave(true);
 $('edSlot').onchange=()=>edLoadSlot(+$('edSlot').value);
 $('bEdit').onclick=openEditor;
-$('bSpace').onclick=()=>{closeMenu();enterSpace()};
 loadCustom();edBuild();
 
 let lastT=performance.now();
-/* ===== v7: космос ===== */
-const SITE={lon:0.45,lat:0.78},SN=[0.55,0.32,0.77];
-const SX2=cos(SITE.lat)*sin(SITE.lon),SY2=sin(SITE.lat),SZ2=cos(SITE.lat)*cos(SITE.lon);
-const SPC={lon:-0.1,lonT:-0.1,lat:0.55,latT:0.55,z:1,zT:1,track:1,vy:0,vp:0};
-let PLN=null,BAL=null,EAT=null,ETEX=null,ELT=null,GCV=null,GCX=null,GIMG=null,G32=null,MAPMINI=false;
-const gLast={a:9,b:9,t:0},GN=240,TW=384,TH=192,EXAG=110,SSTARS=[];
-(function(){const r=mulberry(77);for(let i=0;i<520;i++)SSTARS.push(r(),r(),0.5+r()*1.3,r())})();
-
-function hash3(x,y,z){let h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,2147483629);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296}
-function vnoise(x,y,z){
-  const xi=floor(x),yi=floor(y),zi=floor(z),xf=x-xi,yf=y-yi,zf=z-zi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),w=zf*zf*(3-2*zf);
-  const a=lerp(lerp(hash3(xi,yi,zi),hash3(xi+1,yi,zi),u),lerp(hash3(xi,yi+1,zi),hash3(xi+1,yi+1,zi),u),v);
-  const b=lerp(lerp(hash3(xi,yi,zi+1),hash3(xi+1,yi,zi+1),u),lerp(hash3(xi,yi+1,zi+1),hash3(xi+1,yi+1,zi+1),u),v);
-  return lerp(a,b,w);
-}
-function fbm3(x,y,z,o){let s=0,a=0.5,f=1;for(let i=0;i<o;i++){s+=a*vnoise(x*f,y*f,z*f);f*=2;a*=0.5}return s}
-function genEarth(){
-  ETEX=new Uint32Array(TW*TH);ELT=new Uint8Array(TW*TH);
-  for(let ty=0;ty<TH;ty++){
-    const lat=(0.5-(ty+0.5)/TH)*PI,cl=cos(lat),sl=sin(lat);
-    for(let tx=0;tx<TW;tx++){
-      const lon=(tx+0.5)/TW*TAU-PI,x=cl*sin(lon),y=sl,z=cl*cos(lon);
-      let h=fbm3(x*2.1+9,y*2.1+3,z*2.1+5,5);
-      const dl=Math.acos(clamp(x*SX2+y*SY2+z*SZ2,-1,1));
-      h+=0.28*exp(-dl*dl/0.07);
-      let r,gg,b;
-      if(h>0.5){
-        const m=fbm3(x*6+20,y*6,z*6,3);
-        if(h>0.7){r=150+60*m;gg=145+60*m;b=140+60*m}
-        else if(m>0.55&&abs(lat)<0.7){r=176;gg=150;b=96}
-        else{r=48+50*m+(h-0.5)*80;gg=96+60*m;b=44+30*m}
-        if(fbm3(x*14+3,y*14,z*14+7,2)>0.62)ELT[ty*TW+tx]=255;
-      }else{const d=(0.5-h)*2;r=8+16*(1-d);gg=34+50*(1-d);b=92+90*(1-d*0.6)}
-      if(abs(lat)>1.22+0.15*fbm3(x*5,y*5,z*5,2)){r=235;gg=240;b=246}
-      const cl2=fbm3(x*3.2+40,y*3.2+11,z*3.2,3);
-      if(cl2>0.54){const k=clamp((cl2-0.54)*3.2,0,0.88);r+=(246-r)*k;gg+=(248-gg)*k;b+=(252-b)*k}
-      ETEX[ty*TW+tx]=(255<<24)|((b|0)<<16)|((gg|0)<<8)|(r|0);
-    }
-  }
-  GCV=document.createElement('canvas');GCV.width=GCV.height=GN;GCX=GCV.getContext('2d');
-  GIMG=GCX.createImageData(GN,GN);G32=new Uint32Array(GIMG.data.buffer);
-}
-function renderGlobe(lon0,lat0){
-  const cl=cos(lat0),sl=sin(lat0),N=GN,inv=2/N;let i=0;
-  for(let py=0;py<N;py++){
-    const y=1-(py+0.5)*inv;
-    for(let px=0;px<N;px++,i++){
-      const x=(px+0.5)*inv-1,r2=x*x+y*y;
-      if(r2>=1){G32[i]=0;continue}
-      const z=sqrt(1-r2),wy=y*cl+z*sl,wz=-y*sl+z*cl;
-      let lon=(atan2(x,wz)+lon0+PI)/TAU;lon-=floor(lon);
-      const la=wy>1?1:wy<-1?-1:wy;
-      let ty=((0.5-Math.asin(la)/PI)*TH)|0;if(ty<0)ty=0;else if(ty>=TH)ty=TH-1;
-      const idx=ty*TW+((lon*TW)|0),tex=ETEX[idx];
-      let r=tex&255,gg=(tex>>8)&255,b=(tex>>16)&255;
-      const l=x*SN[0]+y*SN[1]+z*SN[2];
-      let f=l>0?0.2+0.95*l:0.2+0.3*l;if(f<0.1)f=0.1;
-      r*=f;gg*=f;b*=f;
-      if(l<0.14&&ELT[idx]){const k=(0.14-l)*6;r+=235*k;gg+=190*k;b+=80*k}
-      const rim=1-z,rm=rim*rim*rim*0.75;r+=90*rm;gg+=150*rm;b+=255*rm;
-      G32[i]=(255<<24)|((b>255?255:b|0)<<16)|((gg>255?255:gg|0)<<8)|(r>255?255:r|0);
-    }
-  }
-  GCX.putImageData(GIMG,0,0);
-}
-function sitePos(ER,EX,EY,lon0,lat0){
-  const cl=cos(lat0),sl=sin(lat0),dl=SITE.lon-lon0,cls=cos(SITE.lat);
-  const wx=cls*sin(dl),wy=sin(SITE.lat),wz=cls*cos(dl);
-  const y=wy*cl-wz*sl,z=wy*sl+wz*cl;
-  return {x:EX+wx*ER,y:EY-y*ER,z,nx:wx,ny:-y};
-}
-function sGlow(x,y,r,rgb,a){
-  const gr=g.createRadialGradient(x,y,0,x,y,r);
-  gr.addColorStop(0,'rgba('+rgb+','+a+')');gr.addColorStop(0.4,'rgba('+rgb+','+(a*0.45)+')');gr.addColorStop(1,'rgba('+rgb+',0)');
-  g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();
-}
-function cosSay(t){const o=citizens[SPI];if(o){o.q=t;o.qd=6.5;o.cd=RT+25}}
-function enterSpace(){
-  if(obsOn)exitObs();
-  if(fpOn)toggleFP();
-  flyOn=false;planeOn=false;spaceOn=true;mapOpen=false;dialog=null;
-  if(!ETEX){sub('Станция выходит на орбиту... строим планету',2);genEarth()}
-  SPC.track=1;SPC.zT=1;SPC.vy=SPC.vp=0;
-  sub('Космическая станция «Заря-9». IJKL — вращать, колесо — зум, V — слежение, Y — вниз',5.5);
-  cosSay('Привет! Вижу всю Землю. А Зоркий где? А, вон та крошечная вышка...');
-}
-function exitSpace(){spaceOn=false;camMode=1;userCam=true}
-function spaceSpecial(wi,wp){
-  if(wi===0){
-    R.alive=false;R.latch=false;sirenOn=false;BAL={t:0};
-    sub('ЦАРЬ-БОМБА превратилась в ШАРИК. В космосе так можно.',4.5);
-    feedAdd('КОСМОНАВТ','Это что — воздушный шарик?! Ну... хоть никто не пострадал. Красивый.','#fca5a5');
-    cosSay('Шарик! Царь-бомба — это шарик! Всё, я спокоен.');
-    return true;
-  }
-  if(wp.ty==='pel'){
-    R.alive=false;R.latch=false;sirenOn=false;
-    const l=[];for(let i=0;i<30;i++)l.push({d:i*0.13+rnd()*0.12,a:rnd()*TAU,done:false});
-    EAT={t:0,n:0,pulse:0,fin:false,list:l};
-    sub('Пельмени летят на орбиту — космонавт съест всё сам!',4.5);
-    cosSay('Пельмени?! С Земли?! Ням-ням-ням!');
-    return true;
-  }
-  if(wp.ty==='anti'&&!PLN){
-    const cr=[],sh=[],b=[];
-    for(let i=0;i<11;i++){const j=[];for(let k=0;k<8;k++)j.push((rnd()-0.5)*0.55);cr.push({a:rnd()*TAU,j})}
-    for(let i=0;i<14;i++)b.push(rnd()*TAU);
-    b.sort((p,q)=>p-q);
-    for(let i=0;i<14;i++)sh.push({a0:b[i],a1:i<13?b[i+1]:b[0]+TAU,v:0.6+rnd()*0.9,r:(rnd()-0.5)*2});
-    PLN={t:0,cr,sh};
-    sub('АНТИМАТЕРИЯ ЗАПУЩЕНА. ЭТО КОНЕЦ ПЛАНЕТЫ.',5);
-  }
-  return false;
-}
-function tickFx(rdt){
-  if(BAL)BAL.t+=rdt;
-  if(EAT){EAT.t+=rdt;EAT.pulse=max(0,EAT.pulse-rdt)}
-  if(PLN){
-    const p0=PLN.t;PLN.t+=rdt;
-    if(p0<1.2&&PLN.t>=1.2)cosSay('ЗЕМЛЯ ТРЕЩИТ! Зоркий, держись!!! (это не по плану!)');
-    if(p0<4.2&&PLN.t>=4.2){
-      cosSay('...Ну. Я хотя бы на станции.');
-      feedAdd('СИСТЕМА','ЗЕМЛЯ УНИЧТОЖЕНА антиматерией. Выжил один космонавт.','#fb7185');
-      sub('ЗЕМЛЯ УНИЧТОЖЕНА',5);
-    }
-  }
-}
-function updateSpace(rdt){
-  if(SPC.track){SPC.lonT=SITE.lon;SPC.latT=SITE.lat*0.85}
-  let da=SPC.lonT-SPC.lon;while(da>PI)da-=TAU;while(da<-PI)da+=TAU;
-  const k=1-exp(-rdt*(SPC.track?2.5:2.2));
-  SPC.lon+=da*k;SPC.lat+=(clamp(SPC.latT,-1.3,1.3)-SPC.lat)*k;
-  SPC.zT=clamp(SPC.zT,0.6,6);
-  SPC.z+=(SPC.zT-SPC.z)*(1-exp(-rdt*3));
-}
-function cosmoXY(){const u=max(0.55,min(W,H)/700);return{u,x:W-125*u,y:H-48*u}}
-function spaceBlast(pt,ER,kmPx,fz,ux,uy,lat){
-  const t=D.t,ci=cloudInfo(t),ang=atan2(uy,ux)+PI/2,ak=ashK();
-  g.globalCompositeOperation='lighter';
-  const fa=clamp(1-t/(D.fd*1.4),0,1)*min(1.3,D.fl);
-  if(fa>0.01)sGlow(pt.x,pt.y,ER*(0.05+0.05*D.s)*(1+t*0.8)+8,D.fc,fa);
-  g.globalCompositeOperation='source-over';
-  if(D.kill){
-    const rs=1.4*D.s*kmPx*sstep(t/3);
-    g.save();g.translate(pt.x,pt.y);g.rotate(ang);g.scale(1,fz);
-    g.fillStyle=D.ty==='cryo'?'rgba(200,235,255,0.5)':D.ty==='cobalt'?'rgba(20,70,30,0.5)':'rgba(20,14,10,0.5)';
-    g.beginPath();g.arc(0,0,rs,0,TAU);g.fill();g.restore();
-  }
-  if(D.fog>0){
-    const fl=fogLevel(),rf=3.6*sqrt(D.s)*(0.5+0.5*D.fog)*kmPx*sstep(t/12);
-    if(fl>0.01&&rf>2){g.save();g.translate(pt.x,pt.y);g.rotate(ang);g.scale(1,fz);sGlow(0,0,rf,'236,240,246',0.8*fl);g.restore()}
-  }
-  if(D.nuc&&(ak.gray>0.02||ak.dark>0.02)){
-    const ra=(2.2+t*0.05)*kmPx*1.5;
-    g.save();g.translate(pt.x,pt.y);g.rotate(ang);g.scale(1,fz);sGlow(0,0,ra,'80,76,72',min(0.7,0.5*ak.gray+0.25*ak.dark));g.restore();
-  }
-  const rr=D.rs/1000*kmPx;
-  if(rr>2&&rr<ER*1.4){
-    g.save();g.translate(pt.x,pt.y);g.rotate(ang);
-    g.strokeStyle='rgba('+D.rc+','+clamp(1-t/45,0.1,0.9)+')';g.lineWidth=2.5;
-    g.beginPath();g.ellipse(0,0,rr,max(1,rr*fz),0,0,TAU);g.stroke();g.restore();
-  }
-  const tp=exp(-t*D.cool/55),col2=D.pal===3?hsl2rgb((performance.now()*0.06)%360):edRGB(D.pal,tp);
-  const lift=ci.cy/1000*kmPx*0.5,cxp=pt.x+ux*lift*lat,cyp=pt.y+uy*lift*lat,zoom=1+ci.cy/1000/160;
-  const cr=(ci.R+ci.r)/1000*kmPx*zoom,fade=clamp((260-t)/40,0,1),cs=col2.map(v=>v|0).join(',');
-  if(ci.cy>400){g.strokeStyle='rgba('+cs+',0.45)';g.lineWidth=max(2,cr*0.2);g.beginPath();g.moveTo(pt.x,pt.y);g.lineTo(cxp,cyp);g.stroke()}
-  if(cr>1.5&&!(D.fog>0&&!D.kill))sGlow(cxp,cyp,cr*1.15,cs,0.85*fade);
-  if(ci.cy>=100000&&fade>0.2){g.fillStyle='#fde047';g.font='bold 12px ui-monospace,monospace';g.textAlign='center';g.fillText('ГРИБ В КОСМОСЕ · '+(ci.cy/1000).toFixed(0)+' км',cxp,cyp-cr-8)}
-}
-function drawSpaceFx(pt,ER,EX,EY){
-  const kmPx=ER/6371*EXAG;
-  g.font='bold 11px ui-monospace,monospace';g.textAlign='center';
-  if(pt.z<0.04){g.fillStyle='rgba(255,255,255,0.65)';g.fillText('район пуска — за горизонтом (V — слежение)',CX,H-70);return}
-  const fz=max(0.1,pt.z),nl=hypot(pt.nx,pt.ny)||1,ux=pt.nx/nl,uy=pt.ny/nl,lat=sqrt(max(0,1-fz*fz));
-  g.strokeStyle='rgba(255,230,120,0.95)';g.lineWidth=1.6;g.beginPath();g.arc(pt.x,pt.y,6+2*sin(performance.now()*0.006),0,TAU);g.stroke();
-  g.fillStyle='rgba(255,236,150,0.95)';g.fillText('▼ РАЙОН «ПЕПЕЛ-9»',pt.x,pt.y-12);
-  if(R.alive&&R.launched){
-    const alt=max(0,R.y-PADH)/1000,L=max(3,alt*kmPx),ex=pt.x+ux*L*lat,ey=pt.y+uy*L*lat;
-    g.globalCompositeOperation='lighter';
-    g.strokeStyle='rgba(255,180,90,0.85)';g.lineWidth=2.5;g.beginPath();g.moveTo(pt.x,pt.y);g.lineTo(ex,ey);g.stroke();
-    sGlow(ex,ey,8+alt*2.2,'255,200,120',0.9);
-    g.globalCompositeOperation='source-over';
-  }
-  if(D&&!(PLN&&PLN.t>1.2))spaceBlast(pt,ER,kmPx,fz,ux,uy,lat);
-}
-function drawPlanetBoom(EX,EY,ER,pt){
-  const t=PLN.t;
-  if(t<4.2){
-    let ox=0,oy=0;if(t>1.2){const a=min(6,(t-1.2)*2.2);ox=(rnd()-0.5)*a;oy=(rnd()-0.5)*a}
-    g.drawImage(GCV,EX-ER+ox,EY-ER+oy,2*ER,2*ER);
-    if(t>1.0&&pt.z>-0.2){
-      const L=sstep((t-1.0)/2.8)*ER*1.9;
-      g.save();g.beginPath();g.arc(EX+ox,EY+oy,ER,0,TAU);g.clip();g.globalCompositeOperation='lighter';
-      for(const c of PLN.cr){
-        g.beginPath();g.moveTo(pt.x,pt.y);
-        const n=c.j.length;
-        for(let i=1;i<=n;i++){const seg=min(L,ER*2)*i/n;g.lineTo(pt.x+cos(c.a+c.j[i-1])*seg,pt.y+sin(c.a+c.j[i-1])*seg)}
-        g.strokeStyle='rgba(255,120,40,0.9)';g.lineWidth=max(2,ER*0.02);g.stroke();
-        g.strokeStyle='rgba(255,240,200,0.95)';g.lineWidth=max(1,ER*0.007);g.stroke();
-      }
-      g.restore();
-    }
-    g.globalCompositeOperation='lighter';
-    sGlow(pt.x,pt.y,ER*(0.1+0.7*sstep((t-0.2)/3)),'255,235,190',0.9*(1-sstep((t-3.4)/0.8)));
-    g.globalCompositeOperation='source-over';
-  }else{
-    const tt=t-4.2;
-    for(const s of PLN.sh){
-      const mid=(s.a0+s.a1)/2,dist=ER*(0.05+0.95*pow(tt/5.5,1.35))*s.v,al=clamp(1-(tt-4)/5,0,1);
-      if(al<=0)continue;
-      g.save();g.globalAlpha=al;
-      g.translate(EX+cos(mid)*dist,EY+sin(mid)*dist);g.rotate(s.r*tt*0.3);g.translate(-EX,-EY);
-      g.beginPath();g.moveTo(EX,EY);g.arc(EX,EY,ER*1.02,s.a0,s.a1);g.closePath();g.clip();
-      g.drawImage(GCV,EX-ER,EY-ER,2*ER,2*ER);
-      g.globalCompositeOperation='lighter';g.strokeStyle='rgba(255,140,50,'+(0.6*al)+')';g.lineWidth=max(2,ER*0.025);
-      g.beginPath();g.moveTo(EX,EY);g.lineTo(EX+cos(s.a0)*ER,EY+sin(s.a0)*ER);g.moveTo(EX,EY);g.lineTo(EX+cos(s.a1)*ER,EY+sin(s.a1)*ER);g.stroke();
-      g.restore();
-    }
-    g.globalCompositeOperation='lighter';
-    sGlow(EX,EY,ER*0.55*(1-sstep(tt/6))+4,'255,200,120',0.9*(1-sstep(tt/6)));
-    g.strokeStyle='rgba(255,255,255,'+(0.8*clamp(1-tt/6,0,1))+')';g.lineWidth=6;g.beginPath();g.arc(EX,EY,ER*(0.5+tt*0.9),0,TAU);g.stroke();
-    g.globalCompositeOperation='source-over';
-  }
-}
-function planetFlash(){
-  if(!PLN)return;
-  const t=PLN.t;
-  if(t>3.6&&t<6.2){const a=t<4.4?(t-3.6)/0.8:1-(t-4.4)/1.8;g.fillStyle='rgba(255,252,240,'+(clamp(a,0,1)*0.95)+')';g.fillRect(0,0,W,H)}
-}
-function drawBalloon(pt){
-  const t=BAL.t,e=sstep(min(1,t/9)),sz=lerp(8,min(W,H)*0.16,e),bx=lerp(pt.x,CX+W*0.1,e)+sin(t*1.7)*e*12,by=lerp(pt.y,H*0.34,e)-e*10+sin(t*1.3)*e*8,al=t>13?clamp(1-(t-13)/3,0,1):1;
-  if(al<=0)return;
-  g.save();g.globalAlpha=al;
-  g.strokeStyle='rgba(235,235,235,0.8)';g.lineWidth=max(1,sz*0.03);g.beginPath();g.moveTo(bx,by+sz);g.quadraticCurveTo(bx-sz*0.4,by+sz*1.8,bx+sin(t*2)*sz*0.2,by+sz*2.6);g.stroke();
-  const gr=g.createRadialGradient(bx-sz*0.35,by-sz*0.35,sz*0.1,bx,by,sz*1.05);gr.addColorStop(0,'#ffd0d6');gr.addColorStop(0.35,'#ff4a63');gr.addColorStop(1,'#a3102a');
-  g.fillStyle=gr;g.beginPath();g.ellipse(bx,by,sz*0.86,sz,0,0,TAU);g.fill();
-  g.fillStyle='rgba(255,255,255,0.7)';g.beginPath();g.ellipse(bx-sz*0.32,by-sz*0.42,sz*0.14,sz*0.22,-0.5,0,TAU);g.fill();
-  g.fillStyle='#a3102a';g.beginPath();g.moveTo(bx,by+sz);g.lineTo(bx-sz*0.09,by+sz*1.12);g.lineTo(bx+sz*0.09,by+sz*1.12);g.closePath();g.fill();
-  if(sz>34){g.font='bold 14px ui-monospace,monospace';g.textAlign='center';g.fillStyle='#fff';g.fillText('ЦАРЬ-ШАРИК · 50 Мт → 50 г гелия',bx,by-sz-10)}
-  g.restore();
-}
-function drawEat(pt){
-  const c=cosmoXY(),mx=c.x,my=c.y-120*c.u;
-  let alive=0;
-  for(const p of EAT.list){
-    if(p.done)continue;
-    const tt=EAT.t-p.d;
-    if(tt<0){alive++;continue}
-    const u=tt/2.2;
-    if(u>=1){p.done=true;EAT.n++;EAT.pulse=0.55;continue}
-    alive++;
-    const e=sstep(u),x=lerp(pt.x,mx,e)+sin(p.a+u*5)*18*(1-u),y=lerp(pt.y,my,e)-sin(u*PI)*H*0.2,sz=5+16*e;
-    g.fillStyle='#f6edd8';g.beginPath();g.ellipse(x,y,sz,sz*0.62,0.5*sin(u*8+p.a),0,TAU);g.fill();
-    g.strokeStyle='#cdb98d';g.lineWidth=1.2;g.stroke();
-  }
-  if(!alive&&!EAT.fin){
-    EAT.fin=true;cosSay('Ням! Съел все '+EAT.n+' пельменей. С Земли, ещё тёплые. Спасибо!');
-    feedAdd('КОСМОНАВТ','Ням-ням: '+EAT.n+' пельменей с Земли — быстрее любой доставки!','#fde68a');
-  }
-}
-function drawStationFrame(){
-  const vg=g.createRadialGradient(CX,CY,min(W,H)*0.42,CX,CY,max(W,H)*0.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,0.8)');
-  g.fillStyle=vg;g.fillRect(0,0,W,H);
-  g.lineWidth=16;g.strokeStyle='#262b35';g.strokeRect(8,8,W-16,H-16);
-  g.lineWidth=3;g.strokeStyle='#5b6578';g.strokeRect(17,17,W-34,H-34);
-  g.fillStyle='#8b94a6';
-  for(const q of [[14,14],[W-14,14],[14,H-14],[W-14,H-14],[CX,12],[CX,H-12],[12,CY],[W-12,CY]]){g.beginPath();g.arc(q[0],q[1],4,0,TAU);g.fill()}
-  const u=max(0.55,min(W,H)/700),pw=150*u,ph=120*u;
-  g.save();g.translate(22,H-250*u);g.transform(1,-0.35,0,1,0,0);
-  g.fillStyle='#10244f';g.fillRect(0,0,pw,ph);g.strokeStyle='#4f6fb5';g.lineWidth=1.2;
-  for(let i=1;i<6;i++){g.beginPath();g.moveTo(i*pw/6,0);g.lineTo(i*pw/6,ph);g.stroke()}
-  for(let j=1;j<4;j++){g.beginPath();g.moveTo(0,j*ph/4);g.lineTo(pw,j*ph/4);g.stroke()}
-  g.restore();
-}
-function drawCosmo(){
-  const o=citizens[SPI],c=cosmoXY(),u=c.u,t=performance.now()*0.001;
-  const chew=EAT&&EAT.pulse>0?0.07*sin(t*34):0;
-  g.save();g.translate(c.x,c.y+sin(t*0.9)*5*u);g.rotate(sin(t*0.55)*0.07);g.scale(1+chew,1-chew);
-  g.lineCap='round';
-  g.fillStyle='#aab3c2';g.fillRect(-44*u,-150*u,88*u,84*u);
-  g.strokeStyle='#eef2f8';g.lineWidth=70*u;g.beginPath();g.moveTo(0,0);g.lineTo(0,-96*u);g.stroke();
-  g.strokeStyle='rgba(0,0,0,0.12)';g.lineWidth=14*u;g.beginPath();g.moveTo(-22*u,-4*u);g.lineTo(-22*u,-92*u);g.stroke();
-  g.fillStyle='#cfd5df';g.fillRect(-20*u,-74*u,40*u,24*u);
-  g.fillStyle='#ef4444';g.fillRect(-14*u,-70*u,9*u,7*u);g.fillStyle='#22c55e';g.fillRect(2*u,-70*u,9*u,7*u);g.fillStyle='#3b82f6';g.fillRect(-14*u,-60*u,9*u,5*u);
-  g.fillStyle='#fff';g.fillRect(-34*u,-60*u,12*u,8*u);g.fillStyle='#2563eb';g.fillRect(-34*u,-56*u,12*u,3*u);g.fillStyle='#dc2626';g.fillRect(-34*u,-53*u,12*u,3*u);
-  const vg=g.createLinearGradient(0,-140*u,0,-108*u);vg.addColorStop(0,'#f2c35b');vg.addColorStop(1,'#a8741a');
-  g.fillStyle=vg;g.beginPath();g.ellipse(0,-124*u,29*u,19*u,0,0,TAU);g.fill();
-  g.fillStyle='rgba(90,150,255,0.65)';g.beginPath();g.ellipse(-7*u,-121*u,15*u,10*u,0,0,TAU);g.fill();
-  g.fillStyle='rgba(255,255,255,0.7)';g.beginPath();g.ellipse(-14*u,-129*u,6*u,3*u,-0.4,0,TAU);g.fill();
-  const aw=sin(t*2.6)*12*u;
-  g.strokeStyle='#e4e9f1';g.lineWidth=18*u;g.beginPath();g.moveTo(30*u,-70*u);g.lineTo(52*u,-88*u+aw);g.stroke();
-  g.fillStyle='#d4d9e2';g.beginPath();g.arc(52*u,-90*u+aw,11*u,0,TAU);g.fill();
-  g.restore();
-  g.textAlign='center';g.font='bold 11px ui-monospace,monospace';
-  const nm='Космонавт Звёздный · друг Зоркого',tw=g.measureText(nm).width+12;
-  g.fillStyle='rgba(0,0,0,0.6)';g.fillRect(c.x-tw/2,c.y+10*u,tw,16);g.fillStyle='#bfdbfe';g.fillText(nm,c.x,c.y+22*u);
-  if(o&&o.qd>0&&o.q){
-    g.font='12px ui-sans-serif,system-ui,sans-serif';
-    const mw=min(300,W*0.4),ls=wrapLines(o.q,mw).slice(0,4);
-    let bw=0;for(const s of ls)bw=max(bw,g.measureText(s).width);
-    bw+=16;const bh=ls.length*15+8,bx=clamp(c.x-bw*0.7,6,W-bw-6),by=c.y-190*u-bh;
-    g.fillStyle='rgba(255,255,255,0.95)';g.beginPath();g.roundRect(bx,by,bw,bh,7);g.fill();
-    g.fillStyle='#111';g.textAlign='left';ls.forEach((s,i)=>g.fillText(s,bx+8,by+16+i*15));
-  }
-}
-function drawMapPiP(x,y,w,h){
-  const sW=W,sH=H,sCX=CX,sCY=CY,sM=mapV;
-  g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.translate(x,y);
-  W=w;H=h;CX=w/2;CY=h/2;
-  const act=D||(R.alive&&R.launched),fx=D?D.x:R.alive&&R.launched?R.x:0,fz=D?D.z:R.alive&&R.launched?R.z:0;
-  mapV={x:fx,z:fz,s:w/(D?min(16000,max(3200,D.rs*2.6+1200)):(act?3200:2600))};
-  MAPMINI=true;
-  try{drawMap()}finally{MAPMINI=false;W=sW;H=sH;CX=sCX;CY=sCY;mapV=sM;g.restore()}
-  g.strokeStyle='#86efac';g.lineWidth=2;g.strokeRect(x,y,w,h);
-  g.fillStyle='rgba(0,0,0,0.65)';g.fillRect(x,y,w,16);g.font='bold 10px ui-monospace,monospace';g.textAlign='left';g.fillStyle='#86efac';g.fillText('ТЕЛЕСКОП СТАНЦИИ · район пуска',x+6,y+12);
-}
-function renderSpace(rdt){
-  if(!ETEX)genEarth();
-  updateSpace(rdt);
-  const now=performance.now()*0.001;
-  g.fillStyle='#02030a';g.fillRect(0,0,W,H);
-  g.save();
-  if(PLN&&PLN.t>1&&PLN.t<7){const a=min(12,(PLN.t-1)*5)*(PLN.t<4.5?1:max(0,1-(PLN.t-4.5)/2.5));g.translate((rnd()-0.5)*a,(rnd()-0.5)*a)}
-  const ox=SPC.lon*140,oy=SPC.lat*100;
-  g.fillStyle='#fff';
-  for(let i=0;i<SSTARS.length;i+=4){
-    const k=SSTARS[i+2],sx=(((SSTARS[i]*W-ox*k*0.4)%W)+W)%W,sy=(((SSTARS[i+1]*H+oy*k*0.4)%H)+H)%H;
-    g.globalAlpha=0.3+0.7*SSTARS[i+3];g.fillRect(sx,sy,k,k);
-  }
-  g.globalAlpha=1;
-  const ER=min(W,H)*0.36*SPC.z,EX=CX,EY=CY-6,pt=sitePos(ER,EX,EY,SPC.lon,SPC.lat),boom=PLN&&PLN.t>0;
-  const ag=g.createRadialGradient(EX,EY,ER*0.97,EX,EY,ER*1.13);
-  ag.addColorStop(0,'rgba(110,170,255,'+(boom&&PLN.t>4.2?0:0.5)+')');ag.addColorStop(1,'rgba(110,170,255,0)');
-  g.fillStyle=ag;g.beginPath();g.arc(EX,EY,ER*1.13,0,TAU);g.fill();
-  if(abs(SPC.lon-gLast.a)>0.0008||abs(SPC.lat-gLast.b)>0.0008||now-gLast.t>0.35){renderGlobe(SPC.lon,SPC.lat);gLast.a=SPC.lon;gLast.b=SPC.lat;gLast.t=now}
-  if(boom)drawPlanetBoom(EX,EY,ER,pt);else g.drawImage(GCV,EX-ER,EY-ER,2*ER,2*ER);
-  if(!boom||PLN.t<1.6)drawSpaceFx(pt,ER,EX,EY);
-  if(BAL)drawBalloon(pt);
-  if(EAT)drawEat(pt);
-  g.restore();
-  planetFlash();
-  drawStationFrame();
-  if(!TOUCHY&&W>720&&H>420&&!(PLN&&PLN.t>4.2)){const pw=min(250,W*0.26);drawMapPiP(W-pw-10,HH+104,pw,pw*0.74)}
-  drawCosmo();
-  g.textAlign='center';g.font='bold 12px ui-monospace,monospace';g.fillStyle='#93c5fd';
-  g.fillText(W>900?'МКС «ЗАРЯ-9» · орбита 408 км · масштаб эффектов ×'+EXAG+' · [IJKL] вращать · колесо зум · [V] слежение · [Y] вниз':'ОРБИТА 408 км · [Y] вниз',CX,H-22);
-  if(PLN&&PLN.t>6){
-    g.font='bold 30px ui-monospace,monospace';g.fillStyle='#fecaca';g.fillText('ЗЕМЛЯ УНИЧТОЖЕНА',CX,CY-10);
-    g.font='15px ui-sans-serif,system-ui,sans-serif';g.fillStyle='#fca5a5';g.fillText('Остался один космонавт. R — перезапуск мира.',CX,CY+20);
-  }
-}
-
 /* ===== v8: шахты, новая ракета, автопилот ===== */
 const OPQ=new Float64Array(12);
 const AP={on:false,gx:0,gz:0,ph:0,pt:0,burst:1,bh:400,dlt:0,err:0,msg:0,pr:{x:0,z:0,t:0}};
@@ -4847,9 +4599,8 @@ const PL={x:-3000,y:1000,z:300,yaw:PI/2,pit:0,roll:0,spd:135,alive:true,crashT:0
 const PCAM={d:70,yo:0,po:0,x:0,y:0,z:0,drag:0,init:false};
 const fly={x:0,y:30,z:0,yaw:0,pit:0,spd:600,vx:0,vy:0,vz:0};
 let BM=null;
-function clearModes(){obsOn=false;spaceOn=false;flyOn=false;planeOn=false}
+function clearModes(){obsOn=false;flyOn=false;planeOn=false}
 function toggleFP(){
-  if(spaceOn){exitSpace();return}
   if(obsOn){exitObs();return}
   if(planeOn){exitPlane();return}
   if(flyOn){flyOn=false;camMode=1;userCam=true;sub('Свободная камера выключена',1.6);return}
@@ -5121,7 +4872,7 @@ function drawModeHUD(){
     L.push(['САМОЛЁТ · '+(p.spd*3.6).toFixed(0)+' км/ч · высота '+p.y.toFixed(0)+' м · курс '+hd.toFixed(0)+'° · боеприпас: '+WEAPONS[wsel].n,'#fde68a']);
     L.push([(BM?'БОМБА В ПОЛЁТЕ · до земли '+max(0,BM.y).toFixed(0)+' м · '+(BM.open>0.5?'ПАРАШЮТ ОТКРЫТ':'свободное падение')+' · Enter — подрыв в воздухе':'Enter — сбросить бомбу')+' · [B] парашют: '+(p.chute?'ВКЛ':'ВЫКЛ')+' · [C] камера','#fcd34d']);
   }
-  if(!obsOn&&!spaceOn&&!wlOpen&&R.alive&&!R.launched&&!AP.on){
+  if(!obsOn&&!wlOpen&&R.alive&&!R.launched&&!AP.on){
     const s0=SIL[silSel];
     g.font='10px ui-monospace,monospace';g.textAlign='left';g.fillStyle='#fcd34d';
     g.fillText('ШАХТА '+(silSel+1)+'/4 · створки: '+(s0.door<0.02?'закрыты':s0.door>0.98?'ОТКРЫТЫ':'открываются '+Math.round(s0.door*100)+'%')+' · [ , . ] смена шахты · Tab — карта: клик по цели = автопилот',8,HH+6+46+13);
@@ -5153,7 +4904,7 @@ function frame(now){
   if(navigator.getGamepads)pollPad();
   fpsAcc+=raw;fpsN++;
   if(fpsAcc>=0.5){fps=fpsN/fpsAcc;fpsAcc=0;fpsN=0}
-  if(TOUCHY&&lastObsUI!==(obsOn||spaceOn)){lastObsUI=obsOn||spaceOn;$('tpObs').style.display=lastObsUI?'flex':'none'}
+  if(TOUCHY&&lastObsUI!==obsOn){lastObsUI=obsOn;$('tpObs').style.display=lastObsUI?'flex':'none'}
   if(!menuOpen&&!edOpen){
     let bp=(keys.KeyI?1:0)-(keys.KeyK?1:0),by=(keys.KeyL?1:0)-(keys.KeyJ?1:0);
     aimInput(bp,by,rdt);
@@ -5192,7 +4943,6 @@ function frame(now){
     g.save();binoClip();renderOutdoor(rdt);drawBeam();drawWeather(rdt);drawAsh(rdt);drawFogLayer();g.restore();
     drawBinoOverlay();
   }
-  else if(spaceOn){renderSpace(rdt)}
   else{
     g.save();
     if(shkPx>0.4){g.translate(CX,CY);const sc=1+shkPx*0.0016;g.scale(sc,sc);g.translate(-CX+(rnd()-0.5)*shkPx*2,-CY+(rnd()-0.5)*shkPx*2)}

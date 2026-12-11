@@ -2314,6 +2314,14 @@ function stepDet(dt){
       }
     }
   }
+  // --- пылевая завеса сразу за фронтом ударной волны ---
+  if(Rs>60&&t<90){
+    const n=floor(46*Q.dm*dt*clamp(Rs/1200,0.25,1)+rnd());
+    for(let i=0;i<n;i++){
+      const a=rnd()*TAU,rad=Rs*rr(0.72,0.95);
+      addP(D.x+cos(a)*rad,rr(1,10),D.z+sin(a)*rad,cos(a)*rr(2,8),rr(3,10),sin(a)*rr(2,8),rr(16,36)*max(0.7,s),rr(3,8),rr(18,34),rr(0.16,0.32),0.9,1,rr(0.2,0.38),5,0.35,0);
+    }
+  }
   stepExtra(dt,t,s,Q,c);
   if(D.ty==='emp'&&t<18){
     for(const b of WORLD.B){if(b.win&&hypot(b.x-D.x,b.z-D.z)<=Rs)b.win=0}
@@ -2850,8 +2858,6 @@ function drawBeam(){
       fillQuad(D.x+bx*c2,0,D.z+bz*c2,D.x-bx*c2,0,D.z-bz*c2,D.x-bx*c2,16000,D.z-bz*c2,D.x+bx*c2,16000,D.z+bz*c2,'rgba(235,255,245,0.9)');
       g.globalCompositeOperation='source-over';
     }
-  }else if(D.ty==='storm'&&D.t<14){
-    stormBolts();
   }else if(D.ty==='emp'&&D.t<3.5){
     const al=clamp(1-D.t/3.5,0,1);
     g.save();g.globalCompositeOperation='lighter';g.strokeStyle='rgba(130,220,255,'+(al*0.85)+')';g.lineWidth=2.5;g.beginPath();
@@ -2908,6 +2914,15 @@ function drawDecals(){
       g.strokeStyle='rgba('+D.rc+','+al+')';g.lineWidth=3;g.beginPath();
       for(let i=0;i<64;i++){const a0=i/64*TAU,a1=(i+1)/64*TAU;segTo(D.x+cos(a0)*rs,1,D.z+sin(a0)*rs,D.x+cos(a1)*rs,1,D.z+sin(a1)*rs)}
       g.stroke();
+      // пылевая завеса: расширяющееся полупрозрачное кольцо рыхлой пыли у земли (сразу за фронтом)
+      if(rs>40){
+        const seg=56,rIn=max(20,rs*0.62),rOut=rs*0.985;
+        const al=clamp(1-D.t/34,0.05,0.34);
+        for(let i=0;i<seg;i++){
+          const a0=i/seg*TAU,a1=(i+1)/seg*TAU;
+          fillPoly([D.x+cos(a0)*rIn,0.4,D.z+sin(a0)*rIn,D.x+cos(a1)*rIn,0.4,D.z+sin(a1)*rIn,D.x+cos(a1)*rOut,0.4,D.z+sin(a1)*rOut,D.x+cos(a0)*rOut,0.4,D.z+sin(a0)*rOut],'rgba(150,128,92,'+al.toFixed(3)+')');
+        }
+      }
       if(EE.fired){
         const ec=['255,80,80','255,200,60','120,255,120','80,200,255','200,120,255','255,255,255','255,140,40','60,255,200'];
         for(let k=0;k<ec.length;k++){
@@ -4105,17 +4120,6 @@ function drawFogLayer(){
     g.fillStyle=gr;g.fillRect(0,0,W,H);
   }
 }
-function stormBolts(){
-  const fl=floor(T*9),r=mulberry(fl*7919+13),n=5+floor(D.s*3);
-  g.save();g.globalCompositeOperation='lighter';
-  for(let b=0;b<n;b++){
-    const a=r()*TAU,d=r()*2400*D.s;let px=D.x+cos(a)*d,pz=D.z+sin(a)*d,py=1500;
-    g.strokeStyle='rgba(190,215,255,0.9)';g.lineWidth=2.4;g.beginPath();
-    for(let s=0;s<9;s++){const nx=px+(r()-0.5)*110,nz=pz+(r()-0.5)*110,ny=max(0,py-170);segTo(px,py,pz,nx,ny,nz);px=nx;pz=nz;py=ny}
-    g.stroke();
-  }
-  g.restore();
-}
 function aimInput(bp,by,rdt){
   if(!paused)tickFx(rdt);
   if((bp||by)&&!obsOn&&!spaceOn&&!flyOn&&!planeOn)enterObs();
@@ -5072,10 +5076,9 @@ function drawBomb(b,z){
 }
 
 function atmK(){if(!D||!D.atm)return 0;const t=D.t;return D.atm*sstep(t/2.5)*(1-sstep((t-150)/170))}
-const ATC=[],ATS=[];
+const ATS=[];
 (function(){
   const r=mulberry(31);
-  for(let i=0;i<22;i++){const a=r()*TAU,p=[];let rad=0.18;for(let k=0;k<7;k++){rad+=0.1+r()*0.16;p.push(rad,(r()-0.5)*0.55)}ATC.push({a,p})}
   for(let i=0;i<28;i++){const a=r()*TAU,d=sqrt(r())*0.85;ATS.push(cos(a)*d,sin(a)*d,0.8+r()*1.4)}
 })();
 function drawAtmo(){
@@ -5104,17 +5107,7 @@ function drawAtmo(){
       g.fillStyle=rg;g.beginPath();g.arc(cx0,cy0,hr,0,TAU);g.fill();
       g.fillStyle='rgba(255,255,255,'+(0.9*am).toFixed(2)+')';
       for(let i=0;i<ATS.length;i+=3)g.fillRect(cx0+ATS[i]*hr*0.8,cy0+ATS[i+1]*hr*0.8,ATS[i+2],ATS[i+2]);
-      g.save();g.globalCompositeOperation='lighter';g.lineJoin='round';
-      for(let pass=0;pass<2;pass++){
-        g.strokeStyle=pass?'rgba(255,240,210,'+(0.5*am).toFixed(3)+')':'rgba(255,110,60,'+(0.75*am).toFixed(3)+')';
-        g.lineWidth=pass?max(1,hr*0.004):max(1.5,hr*0.012);
-        for(const c of ATC){
-          g.beginPath();g.moveTo(cx0+cos(c.a)*hr*0.12,cy0+sin(c.a)*hr*0.12);
-          for(let q=0;q<7;q++){const rad=c.p[q*2]*hr,an=c.a+c.p[q*2+1];g.lineTo(cx0+cos(an)*rad,cy0+sin(an)*rad)}
-          g.stroke();
-        }
-      }
-      g.restore();
+      /* молнии убраны: в атмосферный слой больше не рисуем зигзаги ATC (только EMP-дуги) */
     }
   }
 }

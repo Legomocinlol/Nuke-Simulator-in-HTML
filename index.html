@@ -2043,6 +2043,8 @@ function detonate(pos){
   if(D.kill)for(const b of WORLD.B){if(b.st===0&&hypot(b.x-cx,b.z-cz,bh)<350*s*ty.bld*D.hf){startCollapse(b);b.chk=1}}
   if(camMode===0)distT[0]=max(distT[0],3800*s);
   detExtra(wp,ty,cx,cy,cz,s,Q);
+  // осколки — вспыхнувшая колонна высокоскоростных осколков из центра взрыва
+  {const nSh=floor(45*Q.dm*max(0.5,s));for(let i=0;i<nSh;i++){const a=rnd()*TAU,r=rr(0,60)*s;const p=addP(cx+cos(a)*r,rr(3,25),cz+sin(a)*r,cos(a)*rr(12,70),rr(130,300)*max(0.5,s*0.7),sin(a)*rr(12,70),rr(5,12)*max(0.7,s*0.6),-3,rr(4.5,9),rr(0.6,1.0),0.26,0,0.85,0,0.02,0);if(p)p.gv=17}}
   if(wp.ty==='tall'){debris(floor(240*Q.dm),60,170,5*s*3,0.15,9,cx,cz,1);debris(floor(90*Q.dm),50,130,4*s*3,0.9,5,cx,cz,0)}
   if(wp.ty==='ast'||wp.ty==='nova'){debris(floor(260*Q.dm),120,320,9*s,0.9,30,cx,cz,0);debris(floor(200*Q.dm),80,220,10*s,0.18,30,cx,cz,1)}
   if(wp.ty==='thermo')debris(floor(120*Q.dm),40,120,4*s*3,0.9,6,cx,cz,0);
@@ -2314,12 +2316,14 @@ function stepDet(dt){
       }
     }
   }
-  // --- пылевая завеса сразу за фронтом ударной волны ---
-  if(Rs>60&&t<90){
-    const n=floor(46*Q.dm*dt*clamp(Rs/1200,0.25,1)+rnd());
+  // --- густая пыль несётся в хвосте фронта ударной волны (haboob-завеса, низко у земли) ---
+  if(Rs>50&&t<48){
+    const rdot=s*625*D.shk*exp(-t/8); // скорость фронта, м/с
+    const n=floor(150*Q.dm*dt*min(1,Rs/1500)+rnd());
     for(let i=0;i<n;i++){
-      const a=rnd()*TAU,rad=Rs*rr(0.72,0.95);
-      addP(D.x+cos(a)*rad,rr(1,10),D.z+sin(a)*rad,cos(a)*rr(2,8),rr(3,10),sin(a)*rr(2,8),rr(16,36)*max(0.7,s),rr(3,8),rr(18,34),rr(0.16,0.32),0.9,1,rr(0.2,0.38),5,0.35,0);
+      const a=rnd()*TAU,rad=Rs*rr(0.82,0.99);
+      const sp=rdot*rr(0.85,1.15);
+      addP(D.x+cos(a)*rad,rr(1,22),D.z+sin(a)*rad,cos(a)*sp+rr(-4,4),rr(2,9),sin(a)*sp+rr(-4,4),rr(18,55)*max(0.7,s*0.62),rr(2,6),rr(10,26),rr(0.14,0.3),0.95,1,rr(0.22,0.4),3,0.32,0);
     }
   }
   stepExtra(dt,t,s,Q,c);
@@ -2914,15 +2918,6 @@ function drawDecals(){
       g.strokeStyle='rgba('+D.rc+','+al+')';g.lineWidth=3;g.beginPath();
       for(let i=0;i<64;i++){const a0=i/64*TAU,a1=(i+1)/64*TAU;segTo(D.x+cos(a0)*rs,1,D.z+sin(a0)*rs,D.x+cos(a1)*rs,1,D.z+sin(a1)*rs)}
       g.stroke();
-      // пылевая завеса: расширяющееся полупрозрачное кольцо рыхлой пыли у земли (сразу за фронтом)
-      if(rs>40){
-        const seg=56,rIn=max(20,rs*0.62),rOut=rs*0.985;
-        const al=clamp(1-D.t/34,0.05,0.34);
-        for(let i=0;i<seg;i++){
-          const a0=i/seg*TAU,a1=(i+1)/seg*TAU;
-          fillPoly([D.x+cos(a0)*rIn,0.4,D.z+sin(a0)*rIn,D.x+cos(a1)*rIn,0.4,D.z+sin(a1)*rIn,D.x+cos(a1)*rOut,0.4,D.z+sin(a1)*rOut,D.x+cos(a0)*rOut,0.4,D.z+sin(a0)*rOut],'rgba(150,128,92,'+al.toFixed(3)+')');
-        }
-      }
       if(EE.fired){
         const ec=['255,80,80','255,200,60','120,255,120','80,200,255','200,120,255','255,255,255','255,140,40','60,255,200'];
         for(let k=0;k<ec.length;k++){
@@ -5087,19 +5082,10 @@ const ATS=[];
 function drawAtmo(){
   const am=atmK();if(am<0.02)return;
   const t=D.t,s=D.s,ox=D.x+D.dx,oz=D.z+D.dz,ci=cloudInfo(t);
-  const Rd=(1800+3600*s)*(1-exp(-t/9))+120,fd=am*(1-sstep((t-50)/70));
+  const Rd=(1800+3600*s)*(1-exp(-t/9))+120;
   if(S.sky!==2&&am>0.04){
     g.fillStyle='rgba(255,255,255,'+(0.85*am).toFixed(2)+')';
     for(let i=0;i<STARS.length;i+=3){toCam(cam.x+STARS[i],cam.y+STARS[i+1],cam.z+STARS[i+2],tc);if(tc[2]>NEAR){const k=FOCAL/tc[2];g.fillRect(CX+tc[0]*k,CY-tc[1]*k,1.8,1.8)}}
-  }
-  if(fd>0.02){
-    g.save();g.globalCompositeOperation='lighter';
-    g.lineWidth=2.2;g.strokeStyle='rgba(255,120,210,'+(0.5*fd).toFixed(3)+')';g.beginPath();
-    for(let j=1;j<=6;j++){const el=j/7*1.5708,ry2=Rd*sin(el),rr2=Rd*cos(el);for(let i=0;i<36;i++){const a0=i/36*TAU,a1=(i+1)/36*TAU;segTo(ox+cos(a0)*rr2,ry2,oz+sin(a0)*rr2,ox+cos(a1)*rr2,ry2,oz+sin(a1)*rr2)}}
-    g.stroke();
-    g.strokeStyle='rgba(120,200,255,'+(0.38*fd).toFixed(3)+')';g.beginPath();
-    for(let m=0;m<14;m++){const a=m/14*TAU;let px=ox+cos(a)*Rd,py=0,pz=oz+sin(a)*Rd;for(let k=1;k<=9;k++){const el=k/9*1.5708,nx=ox+cos(a)*Rd*cos(el),ny=Rd*sin(el),nz=oz+sin(a)*Rd*cos(el);segTo(px,py,pz,nx,ny,nz);px=nx;py=ny;pz=nz}}
-    g.stroke();g.restore();
   }
   const ry=max(ci.cy+ci.r*1.15,700+Rd*0.45);
   if(pr(ox,ry,oz)){

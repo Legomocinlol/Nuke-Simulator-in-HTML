@@ -5076,10 +5076,9 @@ function drawBomb(b,z){
 }
 
 function atmK(){if(!D||!D.atm)return 0;const t=D.t;return D.atm*sstep(t/2.5)*(1-sstep((t-150)/170))}
-const ATC=[],ATS=[];
+const ATS=[];
 (function(){
   const r=mulberry(31);
-  for(let i=0;i<22;i++){const a=r()*TAU,p=[];let rad=0.18;for(let k=0;k<7;k++){rad+=0.1+r()*0.16;p.push(rad,(r()-0.5)*0.55)}ATC.push({a,p})}
   for(let i=0;i<28;i++){const a=r()*TAU,d=sqrt(r())*0.85;ATS.push(cos(a)*d,sin(a)*d,0.8+r()*1.4)}
 })();
 function drawAtmo(){
@@ -5108,17 +5107,7 @@ function drawAtmo(){
       g.fillStyle=rg;g.beginPath();g.arc(cx0,cy0,hr,0,TAU);g.fill();
       g.fillStyle='rgba(255,255,255,'+(0.9*am).toFixed(2)+')';
       for(let i=0;i<ATS.length;i+=3)g.fillRect(cx0+ATS[i]*hr*0.8,cy0+ATS[i+1]*hr*0.8,ATS[i+2],ATS[i+2]);
-      g.save();g.globalCompositeOperation='lighter';g.lineJoin='round';
-      for(let pass=0;pass<2;pass++){
-        g.strokeStyle=pass?'rgba(255,240,210,'+(0.5*am).toFixed(3)+')':'rgba(255,110,60,'+(0.75*am).toFixed(3)+')';
-        g.lineWidth=pass?max(1,hr*0.004):max(1.5,hr*0.012);
-        for(const c of ATC){
-          g.beginPath();g.moveTo(cx0+cos(c.a)*hr*0.12,cy0+sin(c.a)*hr*0.12);
-          for(let q=0;q<7;q++){const rad=c.p[q*2]*hr,an=c.a+c.p[q*2+1];g.lineTo(cx0+cos(an)*rad,cy0+sin(an)*rad)}
-          g.stroke();
-        }
-      }
-      g.restore();
+      /* молнии убраны: в атмосферный слой больше не рисуем зигзаги ATC (только EMP-дуги) */
     }
   }
 }
